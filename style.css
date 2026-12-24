@@ -102,8 +102,18 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .coach summary{font-weight:650;color:#d7acff}
 .coach .reading{margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .coach .label{margin:12px 0;line-height:1.6}
-.coach .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .coach button{white-space:normal;height:auto}
-.coach textarea{width:100%;margin-top:10px}
 .coach [hidden]{display:none}
+
+
+.cloudActions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.cloudActions button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;line-height:1.35}
+.cloudActions button span{font-size:13px;font-weight:650;opacity:.8}
+.cloudActions button:disabled{opacity:.55;cursor:wait}
+.cloudProgress:not(:empty){color:#e1c4ff;font-size:15px;margin:12px 0}
+.coach .stopReview{margin-bottom:14px}
+.coach .result:not(:empty){padding:15px 16px;border-radius:12px;background:#ffffff08;border-left:3px solid #cb92ff;font-size:16px}
+.coach .result:empty{display:none}
+.coach small{display:block;color:var(--muted);line-height:1.55}
+@media(max-width:550px){.cloudActions button{width:100%;padding:12px}.coach .result:not(:empty){padding:12px}}
 
