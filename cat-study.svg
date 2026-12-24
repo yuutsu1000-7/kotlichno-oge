@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180">
+<g fill="none" stroke="#9785c6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+<path d="M66 70l12 9m-11 2 10-13m219 56 10-3m-7 10 10-3M282 31l-4 18 17-4M108 122l9-10m-9 0 9 10"/>
+<path stroke="#debcff" d="M118 36l8 13 14-22m-29 17h-9m15 9-6 7"/>
+<path stroke="#fbd980" d="M308 67l5 8 14-20M89 111l-4-10h-4m8 10 6-24h14"/>
+<path stroke="#8e99e6" d="M325 100h12m-6-6v12M67 40h8m-4-4v8"/>
+</g>
+<g fill="#c8bcfc"><circle cx="256" cy="33" r="2"/><circle cx="53" cy="111" r="2"/><circle cx="338" cy="41" r="2"/><circle cx="277" cy="92" r="2"/><circle cx="96" cy="54" r="2"/></g>
+<ellipse cx="198" cy="153" rx="110" ry="7" fill="#14152a" opacity=".58"/>
+<g transform="translate(132 6) scale(1.13) rotate(-5 60 60)"><g transform="translate(0 7) scale(1)" color="#CB92FF" fill="#CB92FF"><path d="M16 51 C13 19 15 0 29 11 Q36 15 52 33 Q60 32 68 33 Q84 15 91 11 C105 0 107 19 104 51 C119 82 92 103 60 103 C28 103 1 82 16 51Z"/><g stroke="white" stroke-width="5.3" fill="none"><ellipse cx="38" cy="66" rx="17" ry="18"/><ellipse cx="82" cy="66" rx="17" ry="18"/><path d="M55 65 Q60 62 65 65"/></g><g fill="white"><ellipse cx="42" cy="66" rx="5.8" ry="8.5"/><ellipse cx="78" cy="66" rx="5.8" ry="8.5"/></g><path d="M10 80L5 82 M15 88L8 93 M110 80L115 82 M105 88L112 93" stroke="currentColor" fill="none" stroke-width="4.3" stroke-linecap="round"/></g></g>
+<path d="M111 111Q158 103 200 122Q238 107 289 111L279 151Q230 146 200 158Q170 146 121 151Z" fill="#9682eb" stroke="#191d32" stroke-width="3" stroke-linejoin="round"/>
+<path d="M115 104Q152 98 200 117Q242 98 285 104L276 145Q238 139 200 153Q163 139 124 145Z" fill="#f3edff" stroke="#23213b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200 119v32m-63-31q24-2 47 7m-45 3q23-1 44 6m33-9q23-9 47-7m-46 16q21-7 44-6" fill="none" stroke="#bca9eb" stroke-width="3" stroke-linecap="round"/>
+<g fill="#cb92ff" stroke="#25213e" stroke-width="3">
+<rect x="128" y="94" width="31" height="21" rx="10" transform="rotate(6 143 104)"/>
+<rect x="241" y="94" width="31" height="21" rx="10" transform="rotate(-6 256 104)"/></g>
+<path d="M139 110v3m8-3v4m106-4v4m8-4v3" stroke="#8250bf" stroke-linecap="round" stroke-width="2.5"/>
+</svg>
