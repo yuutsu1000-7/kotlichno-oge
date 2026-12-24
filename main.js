@@ -218,7 +218,25 @@ function tick(){
 }
 setInterval(tick,1000)
 function finish(){dlg.close();active.end=Date.now();save();review()}
-function num(s){s=String(s).trim().replace('−','-').replace(',','.');return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
+// Mobile keyboards may replace the minus or insert invisible formatting marks.
+function answerText(value){
+ return String(value??'').replace(/[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'').trim()
+  .replace(/[‐‑‒–—―−﹘﹣－⁻₋]/g,'-').replace(/[０-９]/g,d=>String(d.charCodeAt(0)-0xff10))
+  .replace(/[，．٫]/g,',').replace(/^([+-])\s+(?=[0-9.,])/,'$1')
+}
+function decimal(value){
+ const t=answerText(value).replace(',','.')
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t))return null
+ const [whole,frac='']=t.replace(/^[+-]/,'').split('.')
+ const a=whole.replace(/^0+/,'')||'0',b=frac.replace(/0+$/,'')
+ return (t[0]==='-'&&(a!=='0'||b)?'-':'')+a+(b?'.'+b:'')
+}
+function num(s){const n=decimal(s);return n===null?NaN:Number(n)}
+function sameDecimal(a,b){const n=decimal(a);return n!==null&&n===decimal(b)}
+function shownAnswer(q,v){
+ if(!['m','fi'].includes(q.s)||decimal(v)===null)return esc(v)
+ return esc(answerText(v).replace(/^-/, '−').replace('.',','))
+}
 const score=r=>r.ids.filter((_,i)=>correct(r,i)).length+' из '+r.ids.length
 function stats(list){
  let a={}
@@ -506,7 +524,7 @@ function insertSign(x){let t=document.querySelector('#writing');t.setRangeText(x
 const words=t=>t.toLowerCase().match(/\p{L}+(?:-\p{L}+)*/gu)||[]
 function counter(s){let c=document.querySelector('#count');if(c){let q=get(active.ids[active.pos]);c.textContent='Слов · '+words(s).length+(q.kind?' из '+70+' минимум':'')}}
 
-const norm=v=>String(v||'').trim().toLowerCase().replace(/ё/g,'е').replace(/[–−]/g,'-').replace(/\s/g,'').replaceAll('.',',').replaceAll('pi','π').replaceAll('sqrt','√')
+const norm=v=>answerText(v).toLowerCase().replace(/ё/g,'е').replace(/\s/g,'').replaceAll('.',',').replaceAll('pi','π').replaceAll('sqrt','√')
 function finalMatch(q,v){
  let key=q.key
  if(!key||key==='Доказательство')return
@@ -518,7 +536,7 @@ function finalMatch(q,v){
  let t=norm(v).replace(/^[a-zа-я]+=|^ответ:/,'')
  if(!t)return
  let k=norm(key)
- if(t===k||num(t)===num(k))return true
+ if(t===k||sameDecimal(t,k))return true
  if(Number.isFinite(num(t))&&Number.isFinite(num(k)))return false
 }
 function correct(r,i){
@@ -533,7 +551,7 @@ function correct(r,i){
  let alt=[q.a,...q.alt||[]]
  if(q.s==='m'&&q.n===19)alt.push('31')
  let unordered=q.s==='ru'&&[2,3,5,6,7,10,11].includes(+q.n)
- return alt.some(x=>norm(x)===norm(v)||unordered&&[...norm(x)].sort().join('')===[...norm(v)].sort().join('')||['m','fi'].includes(q.s)&&num(x)===num(v))
+ return alt.some(x=>norm(x)===norm(v)||unordered&&[...norm(x)].sort().join('')===[...norm(v)].sort().join('')||['m','fi'].includes(q.s)&&sameDecimal(x,v))
 }
 function writingCheck(q,t){
  let w=words(t),min=70,paras=t.trim().split(/\n+/).length
@@ -566,9 +584,10 @@ function mathCheck(q,t,v){
  let ok=finalMatch(q,v),notes=[]
  if(q.key!=='Доказательство')notes.push(ok?'Итог совпадает с ключом.':ok===false?'Число не совпадает с ключом. Проверь вычисления.':'Итог требует сверки с образцом. Разные записи могут быть равносильны.')
  if(t.trim().length<30)notes.push('Покажи промежуточные шаги и объясни переход к ответу.')
- let expressions=t.replaceAll('−','-').matchAll(/(-?\d+(?:[.,]\d+)?)\s*([+×*·:/-])\s*(-?\d+(?:[.,]\d+)?)\s*=\s*(-?\d+(?:[.,]\d+)?)(?![\d.,])/g)
+ const clean=answerText(t)
+ let expressions=clean.matchAll(/(-?\d+(?:[.,]\d+)?)\s*([+×*·:/-])\s*(-?\d+(?:[.,]\d+)?)\s*=\s*(-?\d+(?:[.,]\d+)?)(?![\d.,])/g)
  for(let m of expressions){
- if(t.slice(0,m.index).trim().match(/[+×*·:/\d-]$/)||t.slice(m.index+m[0].length).match(/^\s*[+×*·:/^-]/))continue
+ if(clean.slice(0,m.index).trim().match(/[+×*·:/\d-]$/)||clean.slice(m.index+m[0].length).match(/^\s*[+×*·:/^-]/))continue
  let a=num(m[1]),b=num(m[3]),z=({'+':a+b,'-':a-b,'*':a*b,'×':a*b,'·':a*b,':':a/b,'/':a/b})[m[2]]
  if(Math.abs(z-num(m[4]))>1e-8)notes.push('Перепроверь равенство '+m[0]+'. Левая часть даёт '+(Number.isFinite(z)?+z.toFixed(7):'деление на ноль')+'.')
  }
@@ -579,6 +598,7 @@ function mathCheck(q,t,v){
 }
 function mark(i,v){let y=scrollY;active.marks[i]=v;save();review();scrollTo(0,y)}
 function solutions(q){
+ if(q.id==='math7A2A9D')return '<details class="worked"><summary>Ход решения</summary><p>Приведём дроби к знаменателю 50. Для этого умножим числитель и знаменатель первой дроби на 2.</p><p>1/25 = 2/50</p><p>2/50 − 7/50 = (2 − 7)/50 = −5/50 = −1/10 = <b>−0,1</b></p></details>'
  if(q.extra&&q.s!=='li')return '';if(q.doc)return '<details><summary>Ключи и критерии ФИПИ</summary>'+page(q,q.end,true)+'</details>'
  if(q.sol?.length)return '<details><summary>Решение ФИПИ</summary>'+q.sol.map(n=>picture(q.e[0]+n)).join('')+'</details>'
  return ''
@@ -592,8 +612,8 @@ function review(){
  let tips=q.kind?writingCheck(q,raw):q.s==='m'&&!q.a?mathCheck(q,raw,v):[]
  let part=sections(r).find(p=>p.start===i)
  let header=part&&part.label&&sections(r).length>1?'<h2 class="reviewPart">'+part.label+' · '+part.desc+'</h2>':''
- return header+'<section class="box"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+'<p class="reading">Твой ответ — '+esc(raw||'нет ответа')+'</p>'+(v?'<p>Итог — '+esc(v)+'</p>':'')+
- (q.a?'<p>Ключ — <b>'+esc(q.alt?.length?q.alt.join(' / '):q.a)+(q.s==='m'&&q.n===19?' или 31':'')+'</b></p>'+(!ok&&q.s==='m'?'<div class="note">'+esc(diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+esc(t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+
+ return header+'<section class="box"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?shownAnswer(q,raw):'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
+ (q.a?'<div class="answerRow"><span>Ключ</span><b>'+[...new Set([q.a,...q.alt||[],...(q.s==='m'&&q.n===19?['31']:[])])].map(x=>shownAnswer(q,x)).join(' / ')+'</b></div>'+(!ok&&given&&q.s==='m'&&q.id!=='math7A2A9D'?'<div class="note">'+esc(diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+esc(t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+
  '</section>'
  }).join('')+'</div></div>'
 }

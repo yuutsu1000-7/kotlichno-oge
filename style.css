@@ -72,3 +72,12 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .support a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#cb92ff88}
 .support a:hover,.support a:focus-visible{color:#e5c4ff;text-decoration-color:currentColor}
 @media(max-width:600px){main.wrap{padding-bottom:32px}.support .wrap{flex-direction:column;padding-top:24px}}
+.list{grid-template-columns:minmax(0,1fr)}
+.single .list .row{flex-wrap:wrap}
+.single .list .box{min-width:0;overflow-wrap:anywhere}
+.answerRow{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:10px 0;font-variant-numeric:tabular-nums}
+.answerRow>span{color:var(--muted);min-width:96px;font-size:15px}
+.answerRow>.reading,.answerRow>b{margin:0;min-width:0;max-width:100%;overflow-wrap:anywhere;font-weight:700}
+.worked{border-top:1px solid var(--line);margin:18px 0 0;padding-top:14px}
+.worked summary{color:var(--blue)}.worked p{margin:12px 0 0;line-height:1.75}
+@media(max-width:360px){.answerRow{gap:4px 8px}.answerRow>span{min-width:88px}.single .list .box{padding:14px}.single .note{padding:12px}}
