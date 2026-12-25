@@ -205,3 +205,24 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .ratioSnippet,#mathPreview{overflow:auto;max-width:100%}
 .ratioSnippet math{font-size:1.16em;math-style:normal}
 #mathPreview{margin:10px 0;padding:10px 14px;border:1px solid #424a66;background:#161b2b;border-radius:12px;white-space:pre-wrap;line-height:1.6;max-height:260px}
+
+.problem img,.reader img,img.paper,.snippet img{cursor:zoom-in}
+html:has(dialog.imView[open]){overflow:hidden;overscroll-behavior:none}
+dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0d1120;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.imView::backdrop{background:#0d1120}
+.imStage{position:absolute;inset:calc(62px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);overflow:hidden;touch-action:none;-webkit-touch-callout:none}
+.imPaper{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:white;pointer-events:none}
+.imPaper img{position:absolute;left:0;top:0;width:100%;max-width:none;height:auto;display:block;pointer-events:none;border:0;border-radius:0;padding:0;margin:0}
+.imStage canvas{position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:none}
+.imTools,.imView>button{position:absolute;top:calc(8px + env(safe-area-inset-top))}
+.imTools{left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#21283b;border-radius:15px;padding:3px}
+.imView button{display:grid;place-items:center;width:42px;height:40px;min-height:0;padding:0;border-radius:12px;border:0;color:#f2eeff;background:transparent}
+.imView button:hover{background:#353d57}
+.imView button[aria-pressed=true]{background:#d3a6ff;color:#1c1530}
+.imView>button{right:calc(12px + env(safe-area-inset-right));top:calc(11px + env(safe-area-inset-top))}
+.imView button:focus-visible{outline:2px solid white;outline-offset:1px}
+.imMessage:not(:empty){position:absolute;bottom:15px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:#191f34;color:white;font-size:14px}
+@media(max-height:520px) and (orientation:landscape){
+ .imStage{inset:0 calc(62px + env(safe-area-inset-right)) 0 env(safe-area-inset-left)}
+ .imTools{flex-direction:column;left:auto;right:calc(8px + env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
+}
