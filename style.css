@@ -174,3 +174,12 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .gpToggle:has(input:not(:checked))+.gpPlane .gpKey{display:none}
 @media(max-width:550px){.gpTools button.outline[data-tool]{flex-basis:44%}.gpTools button.outline{padding:7px 5px}.gpInner{padding:5px}}
 
+
+.geoCanvas{background-color:#111728;background-image:radial-gradient(#46506b 1px,transparent 1.3px);background-size:5% 5%;background-position:center}
+.geoNames{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.geoNames button{font-size:15px;background:#252b40;color:#e7dcff;min-width:36px;min-height:36px;border-radius:9px;padding:4px}
+.geoNames button[aria-pressed=true],.geoEdit button.outline[aria-pressed=true]{color:#161728;background:#d2a6ff;border-color:#d2a6ff}
+.geoHint{font-size:14px;line-height:1.4;color:#d4d8e7;margin:10px 0}
+.geoEdit .gpTools button.outline{padding:7px 9px}
+.geoEdit button:disabled{opacity:.5}
+
