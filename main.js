@@ -2225,6 +2225,159 @@ function geoKeys(rule){
 function geoLetters(q){
  return [...new Set(geoRules(q).flatMap(geoKeys))].sort()
 }
+const markGivens={"o2623_22":{"AB":14.0,"DC":42.0,"AC":52.0,"AM":13.0,"MC":39.0},"longB5384B":{"DH":21.0,"CH":8.0,"AB":29.0,"BC":29.0,"CD":29.0,"AD":29.0,"AH":20.0},"longF69509":{"DH":12.0,"CH":3.0,"AB":15.0,"BC":15.0,"CD":15.0,"AD":15.0,"AH":9.0},"longF47774":{"DH":15.0,"CH":2.0,"AB":17.0,"BC":17.0,"CD":17.0,"AD":17.0,"AH":8.0},"long8C5FB4":{"DH":24.0,"CH":6.0,"AB":30.0,"BC":30.0,"CD":30.0,"AD":30.0,"AH":18.0},"longDAF765":{"DH":8.0,"CH":2.0,"AB":10.0,"BC":10.0,"CD":10.0,"AD":10.0,"AH":6.0},"longC5C26D":{"DH":12.0,"CH":1.0,"AB":13.0,"BC":13.0,"CD":13.0,"AD":13.0,"AH":5.0},"long8E9764":{"DH":16.0,"CH":4.0,"AB":20.0,"BC":20.0,"CD":20.0,"AD":20.0,"AH":12.0},"longFDB483":{"DH":24.0,"CH":1.0,"AB":25.0,"BC":25.0,"CD":25.0,"AD":25.0,"AH":7.0},"longF80C88":{"DH":20.0,"CH":5.0,"AB":25.0,"BC":25.0,"CD":25.0,"AD":25.0,"AH":15.0},"long745683":{"DH":24.0,"CH":2.0,"AB":26.0,"BC":26.0,"CD":26.0,"AD":26.0,"AH":10.0},"long2DD84F":{"AB":16.0,"DC":24.0,"AC":25.0,"AM":10.0,"MC":15.0},"longD6ACF3":{"AB":12.0,"DC":48.0,"AC":35.0,"AM":7.0,"MC":28.0},"long13C50A":{"AB":15.0,"DC":30.0,"AC":39.0,"AM":13.0,"MC":26.0},"longA9B305":{"AB":14.0,"DC":42.0,"AC":52.0,"AM":13.0,"MC":39.0},"long105572":{"AB":18.0,"DC":54.0,"AC":48.0,"AM":12.0,"MC":36.0},"longB5852E":{"AB":14.0,"DC":56.0,"AC":40.0,"AM":8.0,"MC":32.0},"long214395":{"AB":11.0,"DC":55.0,"AC":30.0,"AM":5.0,"MC":25.0},"longACAF91":{"AB":10.0,"DC":25.0,"AC":56.0,"AM":16.0,"MC":40.0},"longFDCAEE":{"AB":11.0,"DC":22.0,"AC":27.0,"AM":9.0,"MC":18.0},"long2A556B":{"AB":13.0,"DC":65.0,"AC":42.0,"AM":7.0,"MC":35.0},"long2E1F4A":{"BH":13.0,"PK":13.0,"ABC":90,"AHB":90,"BHC":90},"longDBFCAE":{"BH":14.0,"PK":14.0,"ABC":90,"AHB":90,"BHC":90},"longE9233B":{"BH":12.0,"PK":12.0,"ABC":90,"AHB":90,"BHC":90},"long5FC087":{"BH":15.0,"PK":15.0,"ABC":90,"AHB":90,"BHC":90},"longA83F83":{"BH":11.0,"PK":11.0,"ABC":90,"AHB":90,"BHC":90},"long225F49":{"PK":14.0,"BH":14.0,"ABC":90,"AHB":90,"BHC":90},"long20DE0A":{"PK":13.0,"BH":13.0,"ABC":90,"AHB":90,"BHC":90},"longB7EFD7":{"PK":12.0,"BH":12.0,"ABC":90,"AHB":90,"BHC":90},"long9B86D4":{"PK":15.0,"BH":15.0,"ABC":90,"AHB":90,"BHC":90},"longFC969E":{"PK":11.0,"BH":11.0,"ABC":90,"AHB":90,"BHC":90},"long9CB749":{"AH":6.0,"AC":24.0,"ABC":90,"AHB":90,"BHC":90,"HC":18.0,"AB":12.0,"BC":20.784609690826528,"BH":10.392304845413264,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"long6380F3":{"AH":7.0,"AC":28.0,"ABC":90,"AHB":90,"BHC":90,"HC":21.0,"AB":14.0,"BC":24.24871130596428,"BH":12.12435565298214,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"longC3F608":{"AH":4.0,"AC":16.0,"ABC":90,"AHB":90,"BHC":90,"HC":12.0,"AB":8.0,"BC":13.856406460551018,"BH":6.928203230275509,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"longD35E73":{"AH":5.0,"AC":45.0,"ABC":90,"AHB":90,"BHC":90,"HC":40.0,"AB":15.0,"BC":42.42640687119285,"BH":14.142135623730951,"BAC":70.52877936550931,"BAH":70.52877936550931,"ACB":19.47122063449069,"HCB":19.47122063449069,"ABH":19.47122063449069,"HBC":70.52877936550931},"longE6B259":{"AH":5.0,"AC":20.0,"ABC":90,"AHB":90,"BHC":90,"HC":15.0,"AB":10.0,"BC":17.320508075688775,"BH":8.660254037844387,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"long2038C3":{"AH":3.0,"AC":12.0,"ABC":90,"AHB":90,"BHC":90,"HC":9.0,"AB":6.0,"BC":10.392304845413264,"BH":5.196152422706632,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"long53FFC0":{"AH":10.0,"AC":40.0,"ABC":90,"AHB":90,"BHC":90,"HC":30.0,"AB":20.0,"BC":34.64101615137755,"BH":17.320508075688775,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"longF50997":{"AH":3.0,"AC":27.0,"ABC":90,"AHB":90,"BHC":90,"HC":24.0,"AB":9.0,"BC":25.45584412271571,"BH":8.48528137423857,"BAC":70.52877936550931,"BAH":70.52877936550931,"ACB":19.47122063449069,"HCB":19.47122063449069,"ABH":19.47122063449069,"HBC":70.52877936550931},"long273438":{"AH":9.0,"AC":36.0,"ABC":90,"AHB":90,"BHC":90,"HC":27.0,"AB":18.0,"BC":31.176914536239792,"BH":15.588457268119896,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"longE45C8A":{"AH":8.0,"AC":32.0,"ABC":90,"AHB":90,"BHC":90,"HC":24.0,"AB":16.0,"BC":27.712812921102035,"BH":13.856406460551018,"BAC":60.00000000000001,"BAH":60.00000000000001,"ACB":29.999999999999993,"HCB":29.999999999999993,"ABH":29.999999999999993,"HBC":60.00000000000001},"long5BE0F9":{"MN":12.0,"AC":42.0,"NC":25.0,"BN":10.0,"BC":35.0},"long75F77A":{"MN":13.0,"AC":65.0,"NC":28.0,"BN":7.0,"BC":35.0},"longE208B7":{"MN":17.0,"AC":51.0,"NC":32.0,"BN":16.0,"BC":48.0},"long7E7A22":{"MN":20.0,"AC":35.0,"NC":39.0,"BN":52.0,"BC":91.0},"longF5E152":{"MN":14.0,"AC":21.0,"NC":10.0,"BN":20.0,"BC":30.0},"long740FCC":{"MN":11.0,"AC":44.0,"NC":18.0,"BN":6.0,"BC":24.0},"long9A0CCB":{"MN":15.0,"AC":25.0,"NC":22.0,"BN":33.0,"BC":55.0},"long591A99":{"MN":16.0,"AC":20.0,"NC":15.0,"BN":60.0,"BC":75.0},"longD344E8":{"MN":22.0,"AC":55.0,"NC":36.0,"BN":24.0,"BC":60.0},"long68B434":{"MN":18.0,"AC":42.0,"NC":40.0,"BN":30.0,"BC":70.0},"longD5F808":{"AB":4.0,"ABO":90,"OB":4.2,"OC":4.2},"longC911B9":{"AB":15.0,"ABO":90,"OB":8.0,"OC":8.0},"longF6CC6F":{"AB":6.0,"ABO":90,"OB":3.2,"OC":3.2},"longF0C3BD":{"AB":8.0,"ABO":90,"OB":1.8,"OC":1.8},"long19BB60":{"AB":4.0,"ABO":90,"OB":7.5,"OC":7.5},"long6D4E75":{"AB":1.0,"AC":5.0,"ABO":90,"OB":2.4,"OC":2.4},"long0A90C5":{"AB":2.0,"AC":8.0,"ABO":90,"OB":3.75,"OC":3.75},"long118EC8":{"AB":3.0,"AC":9.0,"ABO":90,"OB":4.0,"OC":4.0},"longEFA5CC":{"AB":9.0,"AC":12.0,"ABO":90,"OB":2.625,"OC":2.625},"long631164":{"AB":3.0,"AC":5.0,"ABO":90,"OB":1.6,"OC":1.6},"long286410":{"ABC":90,"AHB":90,"BHC":90,"AC":30.0,"BH":14.4,"AB":[18.0,24.0],"BC":[18.0,24.0],"BAC":[53.13010235415599,36.86989764584401],"ACB":[53.13010235415599,36.86989764584401],"AH":[10.8,19.2],"HC":[10.8,19.2]},"longA230D2":{"ABC":90,"AHB":90,"BHC":90,"AC":35.0,"BH":16.8,"AB":[21.0,28.0],"BC":[21.0,28.0],"BAC":[53.13010235415599,36.86989764584401],"ACB":[53.13010235415599,36.86989764584401],"AH":[12.6,22.4],"HC":[12.6,22.4]},"long6172A7":{"ABC":90,"AHB":90,"BHC":90,"AC":25.0,"BH":12.0,"AB":[15.0,20.0],"BC":[15.0,20.0],"BAC":[53.13010235415599,36.86989764584401],"ACB":[53.13010235415599,36.86989764584401],"AH":[9.0,16.0],"HC":[9.0,16.0]},"longAE3B14":{"ABC":65.0,"BCA":85.0,"BAC":30.0,"BC":13.999999999999998,"AB":27.893451546568876,"AC":25.376618037026198},"longCF802A":{"ABC":72.0,"BCA":78.0,"BAC":30.0,"BC":16.999999999999996,"AB":33.257018424949386,"AC":32.33592155403522},"long6AFB28":{"ABC":71.0,"BCA":79.0,"BAC":30.0,"BC":7.999999999999999,"AB":15.706034935162624,"AC":15.128297209589068},"longCF7752":{"ABC":67.0,"BCA":83.0,"BAC":30.0,"BC":15.999999999999998,"AB":31.761476852522303,"AC":29.456155310478092},"longDC2396":{"ABC":63.0,"BCA":87.0,"BAC":30.0,"BC":10.999999999999998,"AB":21.969849764600625,"AC":19.60214353214409},"long18FAEE":{"ABC":64.0,"BCA":86.0,"BAC":30.0,"BC":12.999999999999998,"AB":25.93666530675543,"AC":23.368645203778343},"long64DBE8":{"ABC":61.0,"BCA":89.0,"BAC":30.0,"BC":9.999999999999998,"AB":19.996953903127825,"AC":17.492394142787916},"longE5A864":{"ABC":66.0,"BCA":84.0,"BAC":30.0,"BC":14.999999999999998,"AB":29.8356568610482,"AC":27.406363729278027},"longA4813D":{"ABC":73.0,"BCA":77.0,"BAC":30.0,"BC":8.999999999999998,"AB":17.538661166134233,"AC":17.213485607334636},"longFC2D84":{"ABC":62.0,"BCA":88.0,"BAC":30.0,"BC":11.999999999999998,"AB":23.985379848458297,"AC":21.190742228614244},"long2924CE":{"ABC":90,"AHB":90,"BHC":90,"AC":75.0,"AB":[21.0,72.0],"BC":[21.0,72.0],"BAC":[73.73979529168804,16.260204708311967],"ACB":[73.73979529168804,16.260204708311967],"AH":[5.88,69.12],"HC":[5.88,69.12],"BH":20.16},"longBE1C32":{"ABC":90,"AHB":90,"BHC":90,"AC":125.0,"AB":[35.0,120.0],"BC":[35.0,120.0],"BAC":[73.73979529168804,16.260204708311967],"ACB":[73.73979529168804,16.260204708311967],"AH":[9.8,115.2],"HC":[9.8,115.2],"BH":33.6},"long26684F":{"AD":9.0,"MD":6.0,"ADB":90,"ADC":90,"AM":3.0},"long377F40":{"AD":16.0,"MD":4.0,"ADB":90,"ADC":90,"AM":12.0},"longE7B372":{"AD":90.0,"MD":69.0,"ADB":90,"ADC":90,"AM":21.0},"longF45CB6":{"AD":49.0,"MD":42.0,"ADB":90,"ADC":90,"AM":7.0},"longBCFC1C":{"AD":15.0,"MD":12.0,"ADB":90,"ADC":90,"AM":3.0},"longFB13AA":{"AD":45.0,"MD":15.0,"ADB":90,"ADC":90,"AM":30.0},"long3801CE":{"AD":9.0,"MD":3.0,"ADB":90,"ADC":90,"AM":6.0},"long71A2EF":{"AD":80.0,"MD":64.0,"ADB":90,"ADC":90,"AM":16.0},"long3C74ED":{"AD":72.0,"MD":18.0,"ADB":90,"ADC":90,"AM":54.0},"long0BFE66":{"AD":81.0,"MD":9.0,"ADB":90,"ADC":90,"AM":72.0},"longC18F47":{"BC":16.0},"longCCDD0E":{"BC":14.0},"long022418":{"BC":12.0},"longC4C611":{"BC":18.0},"long42942C":{"BC":10.0},"longBC032E":{"BC":18.0},"longE55CD0":{"BC":16.0},"long7D21C3":{"BC":20.0},"long03EA6C":{"BC":6.0},"long84B967":{"BC":8.0},"longB83171":{"AM":9.0,"AN":11.0,"MN":2.0},"longF41EBF":{"AM":4.0,"AN":15.0,"MN":11.0},"longA142B2":{"AM":36.0,"AN":44.0,"MN":8.0},"longA077B6":{"AM":9.0,"AN":32.0,"MN":23.0},"longCCD611":{"AM":18.0,"AN":40.0,"MN":22.0},"long65B0A0":{"AM":9.0,"AN":35.0,"MN":26.0},"long1D3A90":{"AM":8.0,"AN":30.0,"MN":22.0},"long35C690":{"AM":18.0,"AN":22.0,"MN":4.0},"long23C5ED":{"AM":12.0,"AN":21.0,"MN":9.0},"long553368":{"AM":16.0,"AN":39.0,"MN":23.0},"long973563":{"AM":24.0,"AN":42.0,"MN":18.0},"long36C43D":{"AM":12.0,"AN":45.0,"MN":33.0},"long10B970":{"AB":15.0,"AC":25.0},"longB844B3":{"AB":40.0,"AC":64.0},"long29FBB2":{"AB":18.0,"AC":36.0},"longDC28AA":{"AB":36.0,"AC":54.0},"longCBF1A6":{"AB":84.0,"AC":98.0},"long78449B":{"AB":60.0,"AC":80.0},"long11E6E2":{"AB":14.0,"AC":98.0},"longA5F365":{"AB":30.0,"AC":100.0},"longF69982":{"AB":28.0,"AC":56.0},"long108486":{"AB":12.0,"AC":72.0},"longF10ABA":{"AB":44.0,"CD":8.0,"AKB":60.0,"CKD":60.0,"AKD":120.0,"BKC":120.0},"long66B052":{"BC":6.0,"ABC":124.0,"BCD":116.0},"graphproofBE9A49":{"BD":16.0,"BC":4.0,"AD":64.0},"graphproof9D9F45":{"BD":15.0,"BC":5.0,"AD":45.0},"graphproofF149FA":{"BD":18.0,"BC":9.0,"AD":36.0},"graphproofD294F5":{"BD":12.0,"BC":6.0,"AD":24.0},"graphproofA810F6":{"BD":10.0,"BC":5.0,"AD":20.0},"graphproof9F76F4":{"BD":8.0,"BC":2.0,"AD":32.0},"graphproof25581B":{"BD":16.0,"BC":8.0,"AD":32.0},"graphproof7487CE":{"BD":14.0,"BC":7.0,"AD":28.0},"graphproofE7E298":{"BD":9.0,"BC":4.5,"AD":18.0},"graphproofBE34E8":{"BD":6.0,"BC":3.0,"AD":12.0},"o2625_24":{"AO":5.0},"long701E1F":{"AO":5.0},"longA4192E":{"AO":25.0},"long2E555E":{"AO":25.0},"long7AFAA8":{"AO":13.0},"long221DAD":{"AO":13.0},"long716CE8":{"AO":25.0},"longB520E8":{"AO":13.0},"long1D6569":{"AO":25.0},"longDFC86B":{"AO":25.0},"long15838B":{"AO":13.0},"long5A2C47":{"AF":32.0,"BF":24.0,"AFB":90},"longAB214A":{"AF":24.0,"BF":7.0,"AFB":90},"long96E347":{"AF":12.0,"BF":5.0,"AFB":90},"long4C7923":{"AF":15.0,"BF":8.0,"AFB":90},"long6AD95A":{"AF":24.0,"BF":10.0,"AFB":90},"long9599CF":{"AF":12.0,"BF":9.0,"AFB":90},"longDD7C92":{"AF":24.0,"BF":18.0,"AFB":90},"long92BF9C":{"AF":16.0,"BF":12.0,"AFB":90},"long248EE7":{"AF":21.0,"BF":20.0,"AFB":90},"long1EA262":{"AF":20.0,"BF":15.0,"AFB":90},"long55CB45":{"AD":42.0,"BC":14.0,"DF":4.0},"longDCE2BA":{"AD":25.0,"BC":15.0,"DF":3.0},"long292E1E":{"AD":45.0,"BC":27.0,"DF":5.0},"long3D72D5":{"AD":48.0,"BC":16.0,"DF":5.0},"long5D0CC5":{"AD":33.0,"BC":18.0,"DF":2.0},"longC2A1CF":{"AD":35.0,"BC":21.0,"DF":5.0},"longB53A99":{"AD":36.0,"BC":18.0,"DF":7.0},"longD90C6D":{"AD":45.0,"BC":20.0,"DF":4.0},"long60A16B":{"AD":50.0,"BC":30.0,"DF":7.0},"long89A535":{"AD":44.0,"BC":24.0,"DF":3.0},"longCF5F48":{"BK":7.0,"CK":12.0,"BC":19.0,"AD":19.0,"AB":7.0,"CD":7.0},"longEF764E":{"BK":9.0,"CK":15.0,"BC":24.0,"AD":24.0,"AB":9.0,"CD":9.0},"long6F3846":{"BK":4.0,"CK":19.0,"BC":23.0,"AD":23.0,"AB":4.0,"CD":4.0},"long43E5B5":{"BK":10.0,"CK":18.0,"BC":28.0,"AD":28.0,"AB":10.0,"CD":10.0},"long351F19":{"BK":8.0,"CK":13.0,"BC":21.0,"AD":21.0,"AB":8.0,"CD":8.0},"longBF2C2E":{"BK":12.0,"CK":16.0,"BC":28.0,"AD":28.0,"AB":12.0,"CD":12.0},"longF13255":{"BK":3.0,"CK":19.0,"BC":22.0,"AD":22.0,"AB":3.0,"CD":3.0},"long7ADF99":{"BK":11.0,"CK":20.0,"BC":31.0,"AD":31.0,"AB":11.0,"CD":11.0},"longA7BB6D":{"BK":5.0,"CK":14.0,"BC":19.0,"AD":19.0,"AB":5.0,"CD":5.0},"long3F6C6B":{"BK":6.0,"CK":10.0,"BC":16.0,"AD":16.0,"AB":6.0,"CD":6.0},"long27E2F1":{"AK":18.0},"long23F177":{"AK":14.0},"long3A4E2D":{"AK":6.0},"longE847C5":{"AK":16.0},"long3BDDCB":{"AK":7.0},"longDDE606":{"AP":34.0},"longA39656":{"AP":30.0},"longAD1CCC":{"AP":21.0},"long9A2CC6":{"AP":36.0},"long853489":{"AP":9.0},"longDD14BB":{"AB":30.0,"CD":40.0},"long1B191C":{"AB":40.0,"CD":42.0},"long83F622":{"AB":36.0,"CD":48.0},"long0A27C6":{"AB":14.0,"CD":48.0},"longDF648D":{"AB":20.0,"CD":48.0},"longC96A5C":{"AB":10.0},"long141DCA":{"AB":24.0},"longCCD3C9":{"AB":18.0},"long3F5FE3":{"AB":16.0},"longCFEE3D":{"AB":12.0},"longA7594E":{"BC":2.0,"AKB":90},"longE097F7":{"BC":18.0,"AKB":90},"long569075":{"BC":2.0,"AKB":90},"long97C87B":{"BC":19.0,"AKB":90},"longB435D4":{"BC":17.0,"AKB":90},"longFD6657":{"BC":6.0,"AKB":90},"longD60F99":{"BC":19.0,"AKB":90},"longF8A0E6":{"BC":11.0,"AKB":90},"long80A169":{"BC":7.0,"AKB":90},"long67503F":{"BC":12.0,"AKB":90},"long9B51F6":{"EF":16.0,"GH":14.0},"long62EB73":{"EF":11.0,"GH":10.0},"longB9101E":{"EF":6.0,"GH":2.0},"longC5871A":{"EF":14.0,"GH":11.0},"long7673A9":{"EF":19.0,"GH":3.0},"longBA70C1":{"EF":4.0,"GH":1.0},"longAE4891":{"EF":15.0,"GH":13.0},"long84CE9A":{"EF":19.0,"GH":17.0},"long7B2FE8":{"EF":20.0,"GH":17.0},"longECF283":{"EF":15.0,"GH":4.0},"long8D9E03":{"AB":8.0,"CD":10.0,"BC":2.0,"AM":4.0,"BM":4.0},"long0A23B5":{"AB":40.0,"CD":41.0,"BC":16.0,"AM":20.0,"BM":20.0},"long3FECDD":{"AB":16.0,"CD":34.0,"BC":2.0,"AM":8.0,"BM":8.0},"long9CA354":{"AB":28.0,"CD":35.0,"BC":7.0,"AM":14.0,"BM":14.0},"long096495":{"AB":10.0,"CD":26.0,"BC":1.0,"AM":5.0,"BM":5.0},"long7E8F98":{"AB":6.0,"CD":10.0,"BC":1.0,"AM":3.0,"BM":3.0},"long5AF0E1":{"AB":20.0,"CD":29.0,"BC":4.0,"AM":10.0,"BM":10.0},"long954230":{"AB":24.0,"CD":25.0,"BC":9.0,"AM":12.0,"BM":12.0},"longF8F38E":{"AB":4.0,"CD":5.0,"BC":1.0,"AM":2.0,"BM":2.0},"longD9CD8D":{"AB":12.0,"CD":13.0,"BC":4.0,"AM":6.0,"BM":6.0},"long4D1DBB":{"AB":10.0,"AD":18.0,"BC":6.0},"long8C4A28":{"AB":14.0,"AD":32.0,"BC":4.0},"longEE7854":{"AB":7.0,"AD":32.0,"BC":24.0},"long7D84CB":{"AB":13.0,"AD":36.0,"BC":12.0},"long1C2090":{"AB":24.0,"AD":34.0,"BC":2.0},"long1C7299":{"AB":20.0,"AD":33.0,"BC":11.0},"long6EF2E3":{"AB":15.0,"AD":28.0,"BC":4.0},"longE4D760":{"AB":13.0,"AD":48.0,"BC":24.0},"long3FA333":{"AB":20.0,"AD":49.0,"BC":21.0},"longA24A8E":{"AB":12.0,"AD":34.0,"BC":14.0}}
+
+// Marks reference existing vertices. Reversing the endpoint order preserves the mark.
+const markKey=s=>s[0]<s.at(-1)?s:[...s].reverse().join('')
+const markTitle=s=>(s.length===3?'∠':'')+geoName(s)
+const markNumber=v=>String(v).replace('.',',')
+function markText([kind,s,n]){
+ return markTitle(s)+(kind===5?' · '+ '╱'.repeat(n):kind===6?' · '+'⌒'.repeat(n):kind===7?' · 90°':(' = '+markNumber(n)+(kind===9?'°':'')))
+}
+function markTools(){
+ return '<div class="gmTools">'+['Равные стороны','Равные углы','∟ Прямой угол','Длина','Градусы'].map((t,i)=>'<button type="button" class="outline" data-geo="'+(5+i)+'" aria-pressed="false">'+t+'</button>').join('')+'</div><div class="gmParams" hidden><select aria-label="Группа равенства"><option value="1">1 отметка</option><option value="2">2 отметки</option><option value="3">3 отметки</option></select><input type="text" inputmode="decimal" maxlength="9" autocomplete="off"><button type="button" class="primary gmApply">Нанести</button><button type="button" class="outline gmReset">Сбросить</button></div>'
+}
+function markArt(d){
+ const list=d.m||[],p=d.p
+ let ink='',labels=''
+ const path=s=>'<path d="'+s+'"/>'
+ const shift=([x,y],[a,b],n)=>[x+a*n,y+b*n]
+ const unit=([x,y],[u,v])=>{const r=Math.hypot(u-x,v-y)||1;return [(u-x)/r,(v-y)/r]}
+ const label=([x,y],t)=>{
+  const w=6*t.length+6
+  labels+='<text x="'+Math.min(480-w,Math.max(w,x))+'" y="'+Math.min(470,Math.max(20,y+6))+'">'+esc(t)+'</text>'
+ }
+ for(const [kind,s,n] of list){
+  const [a,b,c]=[...s].map(x=>p[x])
+  if(!a||!b||s.length===3&&!c)continue
+  if(!c){
+   const u=unit(a,b),v=[-u[1],u[0]],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]
+   if(kind===5)for(let j=0;j<n;j++){
+    const crowded=Object.values(p).some(pt=>pt!==a&&pt!==b&&gpDist(pt,mid)<17)
+    const t=shift(mid,u,(crowded?gpDist(a,b)*.17:0)+8*(j-(n-1)/2))
+    ink+=path('M'+shift(t,v,-10)+'L'+shift(t,v,10))
+   }
+   if(kind===8){
+    const sides=[-1,1].map(sign=>shift(mid,v,sign*(24+Math.abs(v[0])*markNumber(n).length*5)))
+    const room=([x,y])=>{
+     let space=Math.min(x,480-x,y,480-y,...Object.values(p).map(pt=>gpDist(pt,[x,y])))
+     for(const [k,f,g] of d.s)if(k===1){
+      const [i,j]=p[f],axis=unit(p[f],p[g])
+      const t=Math.max(0,Math.min(gpDist(p[f],p[g]),(x-i)*axis[0]+(y-j)*axis[1]))
+      space=Math.min(space,gpDist([x,y],shift(p[f],axis,t)))
+     }
+     return space
+    }
+    label(sides.sort((a,b)=>room(b)-room(a))[0],markNumber(n))
+   }
+  }else{
+   const u=unit(b,a),v=unit(b,c),turn=u[0]*v[1]-u[1]*v[0]>0?1:0
+   const same=k=>list.find(m=>m[0]===k&&m[1]===s)
+   const radius=Math.max(9,Math.min(30,gpDist(a,b)*.38,gpDist(c,b)*.38))
+   if(kind===7){
+    const r=radius*.65,t=shift(b,u,r)
+    ink+=path('M'+t+'L'+shift(t,v,r)+'L'+shift(b,v,r))
+   }
+   if(kind===6||kind===9&&!same(6)&&!same(7)){
+    for(let j=0;j<(kind===6?n:1);j++){
+     const r=radius+j*7+(same(7)?6:0)
+     ink+=path('M'+shift(b,u,r)+' A'+r+' '+r+' 0 0 '+turn+' '+shift(b,v,r))
+    }
+   }
+   if(kind===9){
+    const bis=unit([0,0],[u[0]+v[0],u[1]+v[1]])
+    label(shift(b,bis,radius+28+(same(6)?.[2]||0)*7),markNumber(n)+'°')
+   }
+  }
+ }
+ return '<g fill="none" stroke="#6ce4c9" stroke-linecap="round" stroke-width="3">'+ink+'</g><g fill="#ffdb94" stroke="#111728" stroke-width="5" paint-order="stroke" text-anchor="middle" font-weight="700" font-size="20">'+labels+'</g>'
+}
+
+
+
+// Numeric assertions come from the exercise, never from a pixel-to-unit conversion.
+function checkMarks(q,d,{segment,angle,dist,test,rules}){
+ const marks=d.m||[],unresolved=[],given=new Map(),sets=new Map(),values=new Map(),links=[]
+ if(!marks.length)return unresolved
+ const close=(x,y)=>Math.abs(x-y)<.00501
+ const relate=(a,b)=>links.push([markKey(a),markKey(b)])
+ for(const [key,v] of Object.entries(markGivens[q.id]||{}))given.set(markKey(key),[].concat(v))
+ for(const rule of rules){
+  const [op,a,b,c,e]=rule
+  if(op==='=')relate(a+b,a+c)
+  if(op==='%')relate(a+b,c+e)
+  if(op===':')relate(a+b+c,c+b+e)
+  if(op==='+'){
+   const joint=[a,b].find(k=>k===c||k===e)
+   if(joint)given.set(markKey((joint===a?b:a)+joint+(joint===c?e:c)),[90])
+  }
+ }
+ if(geoBank[q.id][0].match(/^[PR] /)){
+  relate('AB','CD');relate('BC','AD');relate('ABC','CDA');relate('BCD','DAB')
+ }
+ function connected(s){
+  const keys=new Set([s])
+  for(const k of keys)for(const [a,b] of links){if(k===a)keys.add(b);if(k===b)keys.add(a)}
+  return [...keys]
+ }
+ const expected=s=>connected(s).map(k=>given.get(k)).find(Boolean)
+ const seen=new Set()
+ for(const [kind,s,v] of marks){
+  const [a,b,c]=s,t=markTitle(s)
+  if(!seen.has(s)){
+   test(segment(a,b)&&(!c||segment(b,c)),c?'Для '+t+' нужны отрезки '+a+b+' и '+b+c+'.':'Для отметки на '+t+' нужен отрезок.')
+   seen.add(s)
+  }
+  if(kind<=6){
+   const group=kind+':'+v
+   if(!sets.has(group))sets.set(group,[])
+   sets.get(group).push(s)
+   continue
+  }
+  const facts=expected(s)
+  if(values.has(s))test(close(values.get(s),v),'У '+t+' подпись противоречит значку прямого угла.')
+  values.set(s,v)
+  if(facts)test(facts.some(n=>close(n,v)),'Проверь '+t+' = '+markNumber(v)+(c?'°':'')+'. По условию и свойствам фигуры подходит '+facts.map(n=>markNumber(+n.toFixed(3))+(c?'°':'')).join(' или ')+'.')
+  if(c){
+   const actual=angle(a,b,c)
+   test(Math.abs(actual-v)<=10,'На чертеже '+t+' около '+Math.round(actual)+'°, отметка '+markNumber(v)+'°.')
+  }else if(!facts)unresolved.push(t+' = '+markNumber(v))
+ }
+ const legs=given.get('AB')?.length===2&&given.get('BC')?.length===2
+ if(legs&&values.has('AB')&&values.has('BC'))test(!close(values.get('AB'),values.get('BC')),'У этого треугольника катеты разной длины.')
+ for(const r of rules){
+  const [op,a,b,c,e]=r
+  if(op==='2'||op==='='){
+   const whole=markKey(op==='2'?a+b:b+c)
+   for(const half of op==='2'?[markKey(c+e)]:[markKey(a+b),markKey(a+c)]){
+    if(values.has(whole)&&values.has(half))test(close(values.get(whole),values.get(half)*2),whole+' должен быть вдвое длиннее '+half+'.')
+   }
+  }
+ }
+ for(const [s,v] of values){
+  for(const k of connected(s))if(k>s&&values.has(k))test(close(v,values.get(k)),'У равных '+markTitle(s)+' и '+markTitle(k)+' разные подписи.')
+ }
+ for(const group of sets.values()){
+  if(group.length===1){test(false,'Для '+markTitle(group[0])+' нужна вторая такая же отметка равенства.');continue}
+  for(let i=0;i<group.length;i++)for(const b of group.slice(i+1)){
+   const a=group[i],isAngle=a.length===3
+   const x=values.has(a)?[values.get(a)]:expected(a),y=values.has(b)?[values.get(b)]:expected(b)
+   const equality=markTitle(a)+' = '+markTitle(b)
+   if(legs&&['AB','BC'].includes(a)&&['AB','BC'].includes(b))test(false,'У этого треугольника катеты разной длины.')
+   else if(x&&y)test(x.some(v=>y.some(w=>close(v,w))),'Проверь равенство '+equality+' по числовым данным.')
+   else if(!connected(a).includes(b)){
+    const u=isAngle?angle(...a):dist(...a),v=isAngle?angle(...b):dist(...b)
+    test(Math.abs(u-v)<=(isAngle?12:Math.max(14,.18*Math.max(u,v))),'На эскизе не видно равенства '+equality+'. Проверь отметки и расположение точек.')
+   }else test(true,equality)
+  }
+ }
+ return unresolved
+}
+function markSummary(d){
+ return (d.m||[]).map(([k,s,v])=>[markTitle(s),['','','','','','Группа равных сторон','Группа равных углов','Прямой угол','Длина','Градусы'][k],v])
+}
+
+
 function geoArt(d){
  const p=d.p
  let shapes='',dots=''
@@ -2234,10 +2387,13 @@ function geoArt(d){
   else if(kind===2)shapes+='<circle cx="'+x+'" cy="'+y+'" r="'+gpDist(p[a],p[b])+'"/>'
   else shapes+='<path d="M'+x+' '+y+' A1 1 0 0 1 '+u+' '+v+'"/>'
  }
+ const vertices=Object.values(p)
+ const cx=vertices.reduce((sum,t)=>sum+t[0],0)/vertices.length,cy=vertices.reduce((sum,t)=>sum+t[1],0)/vertices.length
  for(const [key,[x,y]] of Object.entries(p)){
-  dots+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ebcaff"/><text x="'+(x+(x>435?-12:10))+'" y="'+(y+(y<28?24:-10))+'" text-anchor="'+(x>435?'end':'start')+'">'+esc(geoName(key))+'</text>'
+  const left=x>440||x>34&&x<cx,below=y<28||y>cy&&y<450
+  dots+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ebcaff"/><text x="'+(x+(left?-12:10))+'" y="'+(y+(below?24:-10))+'" text-anchor="'+(left?'end':'start')+'">'+esc(geoName(key))+'</text>'
  }
- return '<g fill="none" stroke="#cba0ff" stroke-width="3.3" stroke-linecap="round">'+shapes+'</g><g fill="white" stroke="#111728" stroke-width="4" paint-order="stroke" font-size="21" font-weight="700">'+dots+'</g>'
+ return '<g fill="none" stroke="#cba0ff" stroke-width="3.3" stroke-linecap="round">'+shapes+'</g>'+markArt(d)+'<g fill="white" stroke="#111728" stroke-width="4" paint-order="stroke" font-size="21" font-weight="700">'+dots+'</g>'
 }
 function geoCanvas(d){
  return '<svg class="gpPlane geoCanvas" viewBox="0 0 480 480" aria-label="Поле чертежа"><g class="geoArt">'+geoArt(d)+'</g><g class="geoCursor"></g></svg>'
@@ -2255,7 +2411,7 @@ function geoLegend(q){
 }
 function geoEditor(q,r,i){
  if(!geoBank[q.id])return ''
- return '<details class="axBox gpEdit geoEdit" open><summary>Геометрический чертёж</summary><div class="gpInner">'+(geoLegend(q)?'<small>'+geoLegend(q)+'</small>':'')+'<div class="gpTools">'+['Точка','Отрезок','Окружность','Полуокружность','Двигать'].map((s,j)=>'<button type="button" class="outline" data-geo="'+j+'" aria-pressed="'+(j===1)+'">'+s+'</button>').join('')+'</div><div class="geoNames" aria-label="Имя новой точки"></div><p class="geoHint" aria-live="polite"></p>'+geoCanvas(r.geo?.[i]||{p:{},s:[]})+'<div class="gpTools"><button type="button" class="outline geoUndo">Отменить</button><button type="button" class="outline geoClear">Очистить</button></div><p class="axTip">Выбери букву для новой точки. Существующие точки можно соединять повторно. Если в условии нет обозначений, используй предложенные буквы. Чертёж сохранится вместе с ответом. Проверка с ИИ доступна после сдачи.</p></div></details>'
+ return '<details class="axBox gpEdit geoEdit" open><summary>Геометрический чертёж</summary><div class="gpInner">'+(geoLegend(q)?'<small>'+geoLegend(q)+'</small>':'')+'<div class="gpTools">'+['Точка','Отрезок','Окружность','Полуокружность','Двигать'].map((s,j)=>'<button type="button" class="outline" data-geo="'+j+'" aria-pressed="'+(j===1)+'">'+s+'</button>').join('')+'</div>'+markTools()+'<div class="geoNames" aria-label="Имя новой точки"></div><p class="geoHint" aria-live="polite"></p>'+geoCanvas(r.geo?.[i]||{p:{},s:[]})+'<div class="gmBadges"></div><div class="gpTools"><button type="button" class="outline geoUndo">Отменить</button><button type="button" class="outline geoClear">Очистить</button></div><p class="axTip">Выбери букву для новой точки. Существующие точки можно соединять повторно. Если в условии нет обозначений, используй предложенные буквы. Чертёж сохранится вместе с ответом. Проверка с ИИ доступна после сдачи.</p></div></details>'
 }
 function attachGeo(q,r,i){
  if(!geoBank[q.id])return
@@ -2266,12 +2422,56 @@ function attachGeo(q,r,i){
  let d=copy(r.geo?.[i]||{p:{},s:[]}),mode=1,choice='',start=null,drag=null
  const undo=[]
  const next=()=>choice||labels.find(k=>!d.p[k])
+ const params=box.querySelector('.gmParams'),value=params.querySelector('input'),group=params.querySelector('select'),apply=params.querySelector('.gmApply'),badges=box.querySelector('.gmBadges')
+ let selected=''
+ const count=()=>mode===5||mode===8?2:3
+ function drawSelection(){
+  badges.innerHTML=(d.m||[]).map((m,j)=>'<button type="button" data-remove="'+j+'" aria-label="Удалить '+esc(markText(m))+'">'+esc(markText(m))+' ×</button>').join('')
+  params.hidden=mode<5
+  if(mode<5)return
+  group.hidden=mode>6;value.hidden=mode<8
+  value.placeholder=mode===8?'Длина':'Градусы'
+  value.setAttribute('aria-label',value.placeholder)
+  apply.disabled=selected.length!==count()
+  names.innerHTML=Object.keys(d.p).map(k=>'<button type="button" data-pick="'+k+'" aria-pressed="'+selected.includes(k)+'">'+geoName(k)+'</button>').join('')
+  cursor.innerHTML=[...selected].map(k=>'<circle cx="'+d.p[k][0]+'" cy="'+d.p[k][1]+'" r="12" fill="none" stroke="#67ebc1" stroke-width="3"/>').join('')
+  hint.textContent=(selected?markTitle(selected)+' · ':'')+(Object.keys(d.p).length<count()?'Сначала построй фигуру.':selected.length===count()?'Нажми «Нанести».':count()===2?'Выбери два конца отрезка.':'Выбери три точки. Вторая — вершина угла.')+(mode<7?' Для равных элементов выбери одинаковое число отметок.':'')
+ }
+ function pickMark(k){
+  if(!k)return
+  if(selected.includes(k))selected=selected.replace(k,'')
+  else selected=selected.length===count()?k:selected+k
+  drawSelection()
+ }
+ names.addEventListener('click',e=>{if(e.target.dataset.pick)pickMark(e.target.dataset.pick)})
+ params.querySelector('.gmReset').onclick=()=>{selected='';draw()}
+ badges.onclick=e=>{
+  const j=e.target.dataset.remove
+  if(j===undefined)return
+  const prev=copy(d);d.m.splice(+j,1);commit(prev)
+ }
+ apply.onclick=()=>{
+  if(selected.length!==count())return
+  const raw=value.value.trim().replace(',','.').replace(/°$/,'')
+  const n=mode<7?+group.value:mode===7?90:Number(raw)
+  if(mode>=8&&(!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)||!(n>0)||mode===9&&n>180)){
+   hint.textContent=mode===9?'Укажи угол больше 0° и до 180° включительно.':'Укажи положительную длину, например 7,5.'
+   value.focus();return
+  }
+  const prev=copy(d),id=markKey(selected)
+  d.m=(d.m||[]).filter(([k,s])=>k!==mode||s!==id)
+  d.m.push([mode,id,n]);commit(prev)
+ }
+ value.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply.click()}}
+
+
  function draw(){
   art.innerHTML=geoArt(d)
   cursor.innerHTML=start?'<circle cx="'+d.p[start][0]+'" cy="'+d.p[start][1]+'" r="12" fill="none" stroke="#67ebc1" stroke-width="3"/>':''
   const free=labels.filter(k=>!d.p[k])
   names.innerHTML=mode===4?'':'<small>Новая точка</small>'+free.slice(0,Math.max(6,geoLetters(q).length)).map(k=>'<button type="button" data-name="'+k+'" aria-pressed="'+(k===next())+'">'+geoName(k)+'</button>').join('')
   hint.textContent=['Коснись сетки, чтобы поставить точку.',start?'Укажи конец отрезка.':'Укажи два конца по очереди или проведи линию.',start?'Укажи точку на окружности.':'Сначала укажи центр, затем точку окружности.',start?'Укажи второй конец диаметра.':'Задай диаметр. Для другой дуги поменяй концы местами.','Перетащи точку вместе с линиями.'][mode]
+  drawSelection()
   box.querySelector('.geoUndo').disabled=!undo.length&&!start
  }
  function commit(prev){
@@ -2279,12 +2479,12 @@ function attachGeo(q,r,i){
   saveGeo()
  }
  function saveGeo(){
-  choice='';start=null
+  choice='';start=null;selected=''
   if(Object.keys(d.p).length)(r.geo??={})[i]=copy(d)
   else if(r.geo)delete r.geo[i]
   draw();record(r.answers[i]||'')
  }
- tools.forEach((el,j)=>el.onclick=()=>{mode=j;start=null;choice='';tools.forEach(b=>b.setAttribute('aria-pressed',b===el));draw()})
+ tools.forEach((el,j)=>el.onclick=()=>{mode=j;selected='';value.value='';start=null;choice='';tools.forEach(b=>b.setAttribute('aria-pressed',b===el));draw()})
  names.onclick=e=>{if(e.target.dataset.name){choice=e.target.dataset.name;draw()}}
  box.querySelector('.geoClear').onclick=()=>{const prev=d;d={p:{},s:[]};commit(prev)}
  box.querySelector('.geoUndo').onclick=()=>{if(start){start=null;draw()}else if(undo.length){d=undo.pop();saveGeo()}}
@@ -2324,6 +2524,7 @@ function attachGeo(q,r,i){
  svg.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return
   const p=point(e),{prev,key,p:first}=drag;drag=null
+  if(mode>=5){pickMark(nearest(p)||key);return}
   if(mode===4){if(key){d.p[key]=p;commit(prev)}return}
   if(mode===0){if(put(p))commit(prev);return}
   const a=start||put(first)
@@ -2416,26 +2617,28 @@ function geoCheck(q,d){
   }
  }
  if(absent.length)issues.push('Проведи отрезки '+absent.join(', ')+'.')
- return {issues,passed,rows}
+ const unresolved=checkMarks(q,d,{segment,angle,dist,test,rules})
+ return {issues,passed,rows,unresolved}
 }
 function geoReview(q,r,i){
  const d=r.geo?.[i]
  if(!geoBank[q.id]||!d)return ''
- const {issues}=geoCheck(q,d)
- return '<div class="axBox axReview"><strong class="'+(issues.length?'bad':'good')+'">'+(issues.length?'Проверь чертёж':'Основные элементы на месте')+'</strong><div class="gpInner">'+geoCanvas(d)+'</div>'+issues.map(s=>'<p>'+esc(s)+'</p>').join('')+'<small>Проверка приблизительная. Числовые данные, доказательство и итоговый ответ оцениваются отдельно.</small></div>'
+ const {issues,unresolved}=geoCheck(q,d)
+ return '<div class="axBox axReview"><strong class="'+(issues.length?'bad':'good')+'">'+(issues.length?'Проверь чертёж':'Основные элементы на месте')+'</strong><div class="gpInner">'+geoCanvas(d)+'</div>'+issues.map(s=>'<p>'+esc(s)+'</p>').join('')+(unresolved.length?'<p>Недостаточно данных для автоматической сверки длин — '+esc(unresolved.join(', '))+'.</p>':'')+'<small>Проверка приблизительная. Доказательство и итоговый ответ оцениваются отдельно.</small></div>'
 }
 function geoPrompt(q,d){
- const task={условие:geoBank[q.id][1].replace(/(?<![ABC])\d+(?:[.,]\d+)?/g,'…'),обозначения:geoLegend(q),точки:Object.fromEntries(Object.entries(d.p).map(([k,v])=>[geoName(k),v])),построения:d.s.map(([k,a,b])=>[['','отрезок','окружность (центр, точка)','дуга по часовой стрелке (диаметр)'][k],geoName(a),geoName(b)]),критерии:geoCheck(q,d).rows.map(r=>r[0])}
- return [{role:'system',content:'Ты проверяешь эскиз по геометрии. Используй координаты в пикселях (ось Y вниз) и список построений. Для каждого критерия независимо определи, выполнен ли он. Допуск 12 пикселей и 10 градусов. Числа длин из условия не сравнивай с пикселями. Если точек недостаточно, ставь 0. Верни только JSON-массив из '+task.критерии.length+' чисел в порядке критериев, 1 = выполнен, 0 = есть ошибка. Никаких пояснений.'},{role:'user',content:JSON.stringify(task)}]
+ const task={условие:d.m?.length?geoBank[q.id][1]:geoBank[q.id][1].replace(/(?<![ABC])\d+(?:[.,]\d+)?/g,'…'),отметки:markSummary(d),обозначения:geoLegend(q),точки:Object.fromEntries(Object.entries(d.p).map(([k,v])=>[geoName(k),v])),построения:d.s.map(([k,a,b])=>[['','отрезок','окружность (центр, точка)','дуга по часовой стрелке (диаметр)'][k],geoName(a),geoName(b)]),критерии:geoCheck(q,d).rows.map(r=>r[0]).concat(geoCheck(q,d).unresolved.map(v=>'Длина '+v+' следует из условия'))}
+ return [{role:'system',content:'Ты проверяешь эскиз по геометрии. Используй координаты в пикселях (ось Y вниз) и список построений. Для каждого критерия независимо определи, выполнен ли он. Допуск 12 пикселей и 10 градусов. Числа длин из условия не сравнивай с пикселями. Сверь отметки равенства внутри каждой группы, прямые углы, градусы и длины с условием. Для замечаний ставь 1, если всё правильно и исправление не нужно, 0 при ошибке. Для длин, которые нельзя вывести, поставь 2. Если точек недостаточно, ставь 0. Верни только JSON-массив из '+task.критерии.length+' чисел в порядке критериев, 1 = выполнен, 0 = есть ошибка. Никаких пояснений.'},{role:'user',content:JSON.stringify(task)}]
 }
 function verifiedGeoReport(q,d,text){
- const {issues,rows}=geoCheck(q,d)
+ const {issues,rows,unresolved}=geoCheck(q,d)
  let votes
- try{votes=JSON.parse(text.match(/\[[01,\s]+\]/)?.[0])}catch{}
- const verified=JSON.stringify(votes)===JSON.stringify(rows.map(r=>r[1]))
+ try{votes=JSON.parse(text.match(/\[[012,\s]+\]/)?.[0])}catch{}
+ const verified=Array.isArray(votes)&&votes.length===rows.length+unresolved.length&&JSON.stringify(votes.slice(0,rows.length))===JSON.stringify(rows.map(r=>r[1]))
  const result=issues.length?issues.join('\n'):'Основные элементы чертежа соответствуют условию в пределах допуска.'
  const title=verified?'ИИ и геометрическая проверка совпали.':'ИИ не подтвердил все пункты. Показана проверка по координатам.'
- return {verified,text:title+'\n\n'+result+'\n\nСовпадений по проверенным пунктам — '+rows.filter(r=>r[1]).length+' из '+rows.length+'. Масштаб и решение задачи здесь не оцениваются.'}
+ const notes=unresolved.map((v,i)=>v+' — '+(!verified?'нет подтверждения':votes[rows.length+i]===1?'ИИ считает длину верной':votes[rows.length+i]===0?'ИИ рекомендует перепроверить длину':'ИИ недостаточно данных'))
+ return {verified,text:title+'\n\n'+result+'\n\nСовпадений по проверенным пунктам — '+rows.filter(r=>r[1]).length+' из '+rows.length+'.'+(notes.length?'\n\nТолько оценка ИИ, без сверки по формулам\n'+notes.join('\n')+'\n':'')+' Масштаб и решение задачи здесь не оцениваются.'}
 }
 
 function axisEditor(q,r,i){
@@ -2584,7 +2787,7 @@ function solutions(q){
 // Public, text-only analysis. Grading and exam data stay independent of these services.
 let cloudJob,puterReady
 const freeGemma='openrouter:google/gemma-4-31b-it:free'
-function reviewCacheKey(i){return 'kotlichno-review-14-'+active.date+'-'+active.ids[i]+'-'+i}
+function reviewCacheKey(i){return 'kotlichno-review-15-'+active.date+'-'+active.ids[i]+'-'+i}
 function setAxisMode(el,i){
  const box=el.closest('.coach')
  box.querySelector('.cloudProgress').textContent=''
