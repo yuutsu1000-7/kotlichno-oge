@@ -226,3 +226,14 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
  .imStage{inset:0 calc(62px + env(safe-area-inset-right)) 0 env(safe-area-inset-left)}
  .imTools{flex-direction:column;left:auto;right:calc(8px + env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
 }
+
+.short .addFraction{display:inline-flex;align-items:center;gap:8px;color:#d9b6ff;border-color:#875ab1}
+.addFraction>span{display:inline-grid;font:italic 15px/1 Cambria,serif;min-width:18px;text-align:center}
+.addFraction i:first-child{border-bottom:1px solid currentColor;padding-bottom:2px}
+.mathWriting{box-sizing:border-box;width:100%;min-height:260px;max-height:68vh;overflow:auto;resize:vertical;margin:12px 0 19px;padding:13px 15px;border:1px solid #43495e;background:var(--input);border-radius:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;cursor:text;caret-color:#e3bcff}
+.mathWriting:focus-within{outline:2px solid #b88ee1;outline-offset:1px}
+.writeFraction{display:inline-grid;vertical-align:middle;max-width:calc(100% - 12px);width:calc(var(--frac-size,13ch) + 16px);min-width:50px;margin:5px 5px 8px;grid-template-columns:minmax(0,1fr);position:relative;gap:5px;line-height:1.2;white-space:normal}
+.writeFraction:before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:currentColor;pointer-events:none}
+.writeFraction input{box-sizing:border-box;min-width:0;width:100%;height:37px;line-height:1.2;padding:4px;border:1px solid transparent;border-radius:5px;background:#ffffff08;text-align:center;font-size:17px;cursor:text;color:inherit;margin:0}
+.writeFraction input:focus{outline:none;border-color:#c798fc;background:#b97fff12}
+.writeFraction input::placeholder{font-size:14px}

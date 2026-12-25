@@ -84,7 +84,7 @@ function orderRun(r){
  const order=r.ids.map((_,k)=>k).sort((a,b)=>byExamNumber(get(r.ids[a]),get(r.ids[b])))
  if(order.every((k,i)=>k===i))return
  r.pos=order.indexOf(r.pos)
- for(const key of ['answers','final','marks','feedback','axes','graphs','geo'])if(r[key]){
+ for(const key of ['answers','final','marks','feedback','axes','graphs','geo','formulas'])if(r[key]){
   const old=r[key]
   r[key]=Object.fromEntries(order.flatMap((k,i)=>Object.hasOwn(old,k)?[[i,old[k]]]:[]))
  }
@@ -123,7 +123,7 @@ function run(){
  '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+(q.s==='m'?'<div id="mathPreview" aria-label="Предпросмотр записи дробей" hidden></div>':'')+
  '<div class="row flow">'+(i?btn('Назад','jump('+(i-1)+')','outline'):'<span></span>')+(i<r.ids.length-1?btn(forward,'jump('+(i+1)+')','primary'):btn('Завершить работу','confirmEnd()','primary'))+'</div></div>'+
  '<aside class="box navigator"><div class="row"><h3>Задание '+(i+1)+' из '+r.ids.length+'</h3><b id="time"></b></div>'+numberPanel(r)+'<p class="label" id="saved"></p>'+btn('Проверить работу','confirmEnd()','outline')+'</aside></div>'
- attachPad(r,i);attachGraph(q,r,i);attachGeo(q,r,i);record(r.answers[i]||'');tick()
+ attachPad(r,i);attachGraph(q,r,i);attachGeo(q,r,i);attachWriting(r,i);record(r.answers[i]||'');tick()
 }
 function confirmEnd(){
  let r=active,missing=r.ids.filter((_,i)=>!filled(r,i)).length
@@ -313,7 +313,7 @@ function refreshMathPreview(r){
  const panel=document.querySelector('#mathPreview')
  if(!panel)return
  const q=get(r.ids[r.pos])
- const parts=[r.answers[r.pos],r.final?.[r.pos]].filter(Boolean).map(t=>mathDisplay(q,t)).filter(html=>html.includes('class="mathRatio"'))
+ const parts=[r.formulas?.[r.pos]?null:r.answers[r.pos],r.final?.[r.pos]].filter(Boolean).map(t=>mathDisplay(q,t)).filter(html=>html.includes('class="mathRatio"'))
  panel.hidden=!parts.length
  panel.innerHTML=parts.join('<br>')
 }
@@ -2990,12 +2990,181 @@ function axisReview(q,r,i){
 }
 
 
+
+// Keep a plain answer for checking and a small list of editable text and fraction parts.
+function fractionField(top='',bottom=''){
+ const input=(name,v)=>'<input type="text" autocomplete="off" spellcheck="false" aria-label="'+name+'" placeholder="'+name+'" value="'+esc(v)+'">'
+ return '<span class="writeFraction" contenteditable="false" role="group" aria-label="Дробь">'+input('Числитель',top)+input('Знаменатель',bottom)+'</span>'
+}
+function solutionMarkup(parts){
+ return parts.map(v=>typeof v==='string'?esc(v):'\u200b'+fractionField(...v)+'\u200b').join('')
+}
+function showSolution(q,r,i,raw){
+ const parts=r.formulas?.[i]
+ if(!parts)return shownAnswer(q,raw)
+ return parts.map(v=>typeof v==='string'?mathDisplay(q,v):'<span class="mathRatio" role="math"><span>'+mathDisplay(q,v[0]||'□')+'</span><span class="ratioWord"> делить на </span><span>'+mathDisplay(q,v[1]||'□')+'</span></span>').join('')
+}
+function writeMath(parts){
+ return '<div id="writing" role="textbox" aria-label="Ход решения" aria-multiline="true" contenteditable="true" spellcheck="false" class="mathWriting">'+solutionMarkup(parts)+'</div>'
+}
+function fitFraction(input){
+ const pair=input.parentNode.querySelectorAll('input')
+ const size=Math.max(...Array.from(pair,t=>t.value?Math.min(40,t.value.length+2):13))
+ input.parentNode.style.setProperty('--frac-size',size+'ch')
+}
+function attachWriting(r,i){
+ const root=document.querySelector('.mathWriting')
+ if(!root)return
+ let current=null,bookmark=null
+ root.querySelectorAll('input').forEach(fitFraction)
+ function remember(){
+  const s=getSelection()
+  if(!s.rangeCount)return
+  const range=s.getRangeAt(0)
+  if(root.contains(range.commonAncestorContainer)&&!range.startContainer.parentElement?.closest('.writeFraction')&&!range.startContainer.closest?.('.writeFraction'))bookmark=range.cloneRange()
+ }
+ function place(range){
+  root.focus()
+  const s=getSelection();s.removeAllRanges();s.addRange(range)
+  current=null;remember()
+ }
+ function rangeHere(){
+  remember()
+  if(bookmark&&root.contains(bookmark.commonAncestorContainer))return bookmark.cloneRange()
+  const range=document.createRange()
+  range.selectNodeContents(root);range.collapse(false)
+  return range
+ }
+ function store(){
+  const parts=[]
+  function text(s){
+   s=s.replace(/\u200b/g,'')
+   if(!s)return
+   if(typeof parts.at(-1)==='string')parts[parts.length-1]+=s
+   else parts.push(s)
+  }
+  function walk(n){
+   if(n.nodeType===3){text(n.data);return}
+   if(n.nodeType!==1)return
+   if(n.classList.contains('writeFraction')){
+    const inputs=n.querySelectorAll('input')
+    if(inputs.length===2)parts.push([inputs[0].value,inputs[1].value])
+    return
+   }
+   if(n.tagName==='BR'){if(n.nextSibling)text('\n');return}
+   if(n!==root&&n.matches('div,p')&&n.previousSibling)text('\n')
+   n.childNodes.forEach(walk)
+  }
+  walk(root)
+  if(parts.some(Array.isArray))(r.formulas??={})[i]=parts
+  else if(r.formulas)delete r.formulas[i]
+  const group=t=>/^(?:\d+(?:[.,]\d+)?|[a-zA-Zπ][²³]?)$/.test(t)?t:'('+t+')'
+  const plain=parts.map(p=>typeof p==='string'?p:p.some(t=>t.trim())?group(p[0].trim()||'□')+'/'+group(p[1].trim()||'□'):'').join('')
+  record(plain)
+ }
+ function moveOut(pair,after=true){
+  const range=document.createRange()
+  const node=after?pair.nextSibling:pair.previousSibling
+  if(node?.nodeType===3)range.setStart(node,after?Number(node.data.startsWith('\u200b')):node.length-Number(node.data.endsWith('\u200b')))
+  else if(after)range.setStartAfter(pair)
+  else range.setStartBefore(pair)
+  range.collapse(true);place(range)
+ }
+ function insertText(value){
+  if(root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')current=document.activeElement
+  if(current&&root.contains(current)){
+   const t=current;t.setRangeText(value,t.selectionStart,t.selectionEnd,'end');t.focus();fitFraction(t);store();return
+  }
+  const range=rangeHere()
+  place(range)
+  if(!document.execCommand('insertText',false,value)){
+   range.deleteContents();const node=document.createTextNode(value);range.insertNode(node)
+   range.setStartAfter(node);range.collapse(true);place(range)
+  }
+  remember();store()
+ }
+ root.addSign=insertText
+ root.addFraction=()=>{
+  if(root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')current=document.activeElement
+  if(current&&root.contains(current))moveOut(current.parentNode)
+  const range=rangeHere()
+  const selected=range.toString().replace(/\u200b/g,'').trim()
+  range.deleteContents()
+  const frag=range.createContextualFragment(solutionMarkup([[selected.replace(/\s*\n\s*/g,' '),'']]))
+  const pair=frag.querySelector('.writeFraction')
+  range.insertNode(frag)
+  const t=pair.querySelectorAll('input')[selected?1:0]
+  fitFraction(t);t.focus();store()
+ }
+ root.addEventListener('focusin',e=>{current=e.target.tagName==='INPUT'?e.target:null})
+ root.onpointerup=root.onkeyup=e=>{if(e.target.tagName!=='INPUT'){current=null;remember()}}
+ root.oninput=e=>{
+  if(e.target.tagName==='INPUT'){current=e.target;fitFraction(e.target)}
+  else remember()
+  store()
+ }
+ root.onpaste=e=>{
+  if(e.target!==root)return
+  e.preventDefault();insertText(e.clipboardData.getData('text/plain'))
+ }
+ root.ondrop=e=>e.preventDefault()
+ root.onkeydown=e=>{
+  const t=e.target
+  if(e.isComposing)return
+  if(t.tagName==='INPUT'){
+   const pair=t.parentNode,top=t===pair.firstElementChild
+   const back=e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey
+   if(back||['Enter','Tab','ArrowDown'].includes(e.key)){
+    e.preventDefault()
+    if(back===top)moveOut(pair,!back)
+    else (top?pair.lastElementChild:pair.firstElementChild).focus()
+   }else if(e.key==='ArrowRight'&&t.selectionStart===t.value.length){e.preventDefault();moveOut(pair)}
+   else if(e.key==='ArrowLeft'&&t.selectionEnd===0){e.preventDefault();moveOut(pair,false)}
+   else if(e.key==='Backspace'&&!t.value){
+    e.preventDefault()
+    if(!top&&pair.firstElementChild.value)pair.firstElementChild.focus()
+    else if(!pair.firstElementChild.value&&!pair.lastElementChild.value){moveOut(pair,false);pair.remove();store()}
+   }
+   return
+  }
+  if(e.key==='Enter'){e.preventDefault();insertText('\n')}
+  if(e.key==='Backspace'||e.key==='Delete'){
+   const range=rangeHere()
+   if(!range.collapsed)return
+   const node=range.startContainer,at=range.startOffset,back=e.key==='Backspace'
+   let next
+   if(node.nodeType===3){
+    if((back?node.data.slice(0,at):node.data.slice(at)).replace(/\u200b/g,''))return
+    next=back?node.previousSibling:node.nextSibling
+   }else next=node.childNodes[at-(back?1:0)]
+   while(next?.nodeType===3&&!next.data.replace(/\u200b/g,''))next=back?next.previousSibling:next.nextSibling
+   if(next?.classList?.contains('writeFraction')){e.preventDefault();next.remove();store()}
+  }
+ }
+}
+function insertFraction(){
+ let t=document.querySelector('#writing')
+ if(!t)return
+ if(t.tagName==='TEXTAREA'){
+  const start=t.selectionStart,end=t.selectionEnd
+  t.outerHTML=writeMath([t.value])
+  t=document.querySelector('#writing')
+  attachWriting(active,active.pos)
+  t.focus()
+  const range=document.createRange(),node=t.firstChild||t
+  range.setStart(node,Math.min(start,node.length||0));range.setEnd(node,Math.min(end,node.length||0))
+  const s=getSelection();s.removeAllRanges();s.addRange(range)
+ }
+ t.addFraction()
+}
+
+
 function editor(q,r,i){
  if(q.a)return '<input class="field" placeholder="Краткий ответ" value="'+esc(r.answers[i])+'" oninput="record(this.value)">'
  let math=q.s==='m'
- return '<h3>'+(q.kind?theme(q):'Развёрнутый ответ')+'</h3>'+(math?'<div class="short">'+[...'√π²³±≤≥≠∞∪∈⇒∠'].map(x=>btn(x,"insertSign('"+x+"')",'outline')).join('')+'</div>':'')+'<textarea id="writing" spellcheck="true" rows="9" placeholder="'+(math?'Запиши ход решения по шагам':'Напиши текст здесь')+'" oninput="record(this.value)">'+esc(r.answers[i])+'</textarea><div id="count" class="label"></div>'+(math&&q.key!=='Доказательство'?'<label>Итоговый ответ<input class="field" placeholder="Без единиц, несколько значений через ;" value="'+esc(r.final?.[i])+'" oninput="(active.final??={})[active.pos]=this.value;record(active.answers[active.pos])"></label>':'')
+ return '<h3>'+(q.kind?theme(q):'Развёрнутый ответ')+'</h3>'+(math?'<div class="short" onmousedown="event.preventDefault()"><button type="button" class="outline addFraction" onclick="insertFraction()"><span aria-hidden="true"><i>a</i><i>b</i></span>Дробь</button>'+[...'√π²³±≤≥≠∞∪∈⇒∠'].map(x=>btn(x,"insertSign('"+x+"')",'outline')).join('')+'</div>':'')+(math&&r.formulas?.[i]?writeMath(r.formulas[i]):'<textarea id="writing" spellcheck="true" rows="9" placeholder="'+(math?'Запиши ход решения по шагам':'Напиши текст здесь')+'" oninput="record(this.value)">'+esc(r.answers[i])+'</textarea>')+'<div id="count" class="label"></div>'+(math&&q.key!=='Доказательство'?'<label>Итоговый ответ<input class="field" placeholder="Без единиц, несколько значений через ;" value="'+esc(r.final?.[i])+'" oninput="(active.final??={})[active.pos]=this.value;record(active.answers[active.pos])"></label>':'')
 }
-function insertSign(x){let t=document.querySelector('#writing');t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.focus();record(t.value)}
+function insertSign(x){let t=document.querySelector('#writing');if(t.addSign)return t.addSign(x);t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.focus();record(t.value)}
 const words=t=>t.toLowerCase().match(/\p{L}+(?:-\p{L}+)*/gu)||[]
 function counter(s){let c=document.querySelector('#count');if(c){let q=get(active.ids[active.pos]);c.textContent='Слов · '+words(s).length+(q.kind?' из '+70+' минимум':'')}}
 
@@ -3286,7 +3455,7 @@ function review(){
  let tips=q.kind?writingCheck(q,raw):q.s==='m'&&!q.a?mathCheck(q,raw,v):[]
  let part=sections(r).find(p=>p.start===i)
  let header=part&&part.label&&sections(r).length>1?'<h2 class="reviewPart">'+part.label+' · '+part.desc+'</h2>':''
- return header+'<section class="box" data-picture-task="'+esc(q.id)+'"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+graphReview(q,r,i)+geoReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?shownAnswer(q,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
+ return header+'<section class="box" data-picture-task="'+esc(q.id)+'"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+graphReview(q,r,i)+geoReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?showSolution(q,r,i,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
  (q.a?'<div class="answerRow"><span>Ключ</span><b>'+[...new Set([q.a,...q.alt||[],...(q.s==='m'&&q.n===19?['31']:[])])].map(x=>shownAnswer(q,x)).join(' / ')+'</b></div>'+(!ok&&given&&q.s==='m'&&q.id!=='math7A2A9D'?'<div class="note">'+esc(q.n===19?'':diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+mathDisplay(q,t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+(given?coachPanel(i):'')+
  '</section>'
  }).join('')+'</div></div>'
@@ -3300,7 +3469,7 @@ function restoreOge(rows){
   if(kept.length===r.ids.length)return [r]
   const pos=kept.findIndex(i=>i>=(r.pos||0))
   const next={...r,ids:kept.map(i=>r.ids[i]),pos:pos<0?kept.length-1:pos}
-  for(const key of ['answers','final','marks','feedback','axes','graphs','geo'])if(r[key]){
+  for(const key of ['answers','final','marks','feedback','axes','graphs','geo','formulas'])if(r[key]){
    next[key]=Object.fromEntries(kept.flatMap((i,j)=>Object.hasOwn(r[key],i)?[[j,r[key][i]]]:[]))
   }
   if(next.kind==='mock'||next.title==='Пробник'){
