@@ -236,8 +236,8 @@ function sameDecimal(a,b){const n=decimal(a);return n!==null&&n===decimal(b)}
 
 // Keep the original input for grading. Only escaped tokens enter the display.
 function fractionLine(line){
- if(!/[\/⁄]|√\(/.test(line)||line.length>12000||line.split(/[\/⁄]/).length>160)return esc(line)
- const tokens=line.match(/https?:\/\/\S+|\d{3}\/\d{2}(?=\s*[RР]\d)|(?:\d+(?:[.,]\d+)?[a-zA-Zπ]*|[a-zA-Zπ]+)(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|\^-?\d+)?|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|[ \t]+|./gu)||[]
+ if(!/[\/⁄]|√\(|\^/.test(line)||line.length>12000||line.split(/[\/⁄]/).length>160)return esc(line)
+ const tokens=line.match(/https?:\/\/\S+|\d{3}\/\d{2}(?=\s*[RР]\d)|(?:\d+(?:[.,]\d+)?[a-zA-Zπ]*|[a-zA-Zπ]+)(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)?|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|[ \t]+|./gu)||[]
  const stack=[[]]
  function render(items){
   const done=[]
@@ -285,7 +285,14 @@ function fractionLine(line){
    atom=content.length>0
   }
   const prev=row.at(-1)
-  if(prev?.atom&&/^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/.test(raw)){prev.html+=html;delete prev.inner;continue}
+  if(prev?.atom&&/^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+$/.test(raw)){prev.html+=html;delete prev.inner;continue}
+  if(atom&&prev?.raw==='^'&&row.at(-2)?.atom){
+   row.pop()
+   const base=row.at(-1)
+   base.html+=powerHTML(inner??html)
+   delete base.inner
+   continue
+  }
   if(atom&&prev?.raw==='√'){row.pop();html=inner!==undefined?radicalHTML(inner||'□'):'√'+html;inner=undefined}
   row.push({raw,html,inner,atom,space:/^[ \t]+$/.test(raw)})
  }
@@ -293,7 +300,7 @@ function fractionLine(line){
  return render(stack[0])
 }
 function mathDisplay(q,text){
- if(q?.s!=='m'||!/[\/⁄]|√\(/.test(text))return esc(text)
+ if(q?.s!=='m'||!/[\/⁄]|√\(|\^/.test(text))return esc(text)
  return String(text).split('\n').map(fractionLine).join('\n')
 }
 function richDisplay(q){
@@ -314,8 +321,8 @@ function refreshMathPreview(r){
  if(!panel)return
  const q=get(r.ids[r.pos])
  const fields=r.formulas?.[r.pos]
- const parts=[fields?null:r.answers[r.pos],r.final?.[r.pos]].filter(Boolean).map(t=>mathDisplay(q,t)).filter(html=>/class="math(Ratio|Root)"/.test(html))
- if(fields?.some(p=>Array.isArray(p)&&p.some(v=>v.includes('√(')||v.includes('/')||v.length>19)))parts.unshift(showSolution(q,r,r.pos,r.answers[r.pos]))
+ const parts=[fields?null:r.answers[r.pos],r.final?.[r.pos]].filter(Boolean).map(t=>mathDisplay(q,t)).filter(html=>/class="math(Ratio|Root|Power)"/.test(html))
+ if(fields?.some(p=>Array.isArray(p)&&p.some(v=>v.includes('^')||v.includes('√(')||v.includes('/')||v.length>19)))parts.unshift(showSolution(q,r,r.pos,r.answers[r.pos]))
  panel.hidden=!parts.length
  panel.innerHTML=parts.join('<br>')
 }
@@ -2995,6 +3002,58 @@ function axisReview(q,r,i){
 
 // Keep a plain answer for checking and a small list of editable text and fraction parts.
 // A one-field part is a square root, two fields represent a fraction.
+function powerField(value){
+ return '<span class="writePower" contenteditable="false" role="group" aria-label="Степень"><input type="text" autocomplete="off" spellcheck="false" aria-label="Показатель степени" placeholder="n" value="'+esc(value)+'"><button type="button" class="rootExit" title="Продолжить после степени" aria-label="Продолжить после степени">→</button></span>'
+}
+function powerHTML(html){
+ return '<sup class="mathPower">'+html+'</sup>'
+}
+function powerText(value){
+ const v=value.trim()
+ return v?'^('+v+')':''
+}
+function plainFormula(parts){
+ return parts.map((p,j)=>{
+  const t=partText(p)
+  return Array.isArray(p)&&p.length===2&&parts[j+1]?.power?.trim()?'('+t+')':t
+ }).join('')
+}
+function powerBase(text){
+ return !text||/^(?:\d+(?:[.,]\d+)?|[a-zA-Zπ])$/.test(text)?text:'('+text+')'
+}
+// A fraction or radical uses a plain input. Keep the caret there after editing its exponent.
+function nestedPower(target){
+ const start=target.selectionStart,end=target.selectionEnd
+ const original=target.value,before=original.slice(0,start)+powerBase(original.slice(start,end)),after=original.slice(end)
+ const row=document.createElement('div')
+ row.className='nestedPower'
+ row.innerHTML='<span>Показатель степени</span>'+powerField('')
+ const input=row.querySelector('input'),done=row.querySelector('button')
+ target.closest('.mathWriting').before(row)
+ function change(){
+  const v=input.value.trim()
+  const power=/^[-−+]?\d+$/.test(v)?[...v].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c==='+'?'⁺':'⁻')).join(''):powerText(v)
+  target.value=power?before+power+after:original
+  target.dispatchEvent(new Event('input',{bubbles:true}))
+  fitFraction(input)
+ }
+ function finishPower(){
+  const at=target.value.length-after.length
+  row.remove();target.focus();target.setSelectionRange(at,at)
+ }
+ input.oninput=change
+ input.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape'){input.value='';change()}
+  if(['Escape','Enter','Tab'].includes(e.key)){e.preventDefault();finishPower()}
+ }
+ row.onmousedown=e=>{if(e.target===done)e.preventDefault()}
+ done.onclick=finishPower
+ row.onfocusout=e=>{if(!row.contains(e.relatedTarget))row.remove()}
+ input.focus()
+}
+
+
 function radicalHTML(content){
  return '<span class="mathRoot" role="math" aria-label="Квадратный корень"><span>'+content+'</span></span>'
 }
@@ -3002,6 +3061,7 @@ function radicalField(value){
  return '<span class="writeRoot" contenteditable="false" role="group" aria-label="Квадратный корень">'+radicalHTML('<input type="text" autocomplete="off" spellcheck="false" aria-label="Подкоренное выражение" placeholder="Под корнем" value="'+esc(value)+'">')+'<button type="button" class="rootExit" title="Продолжить после корня" aria-label="Продолжить после корня">→</button></span>'
 }
 function partText(p){
+ if(p?.power!==undefined)return powerText(p.power)
  if(typeof p==='string')return p
  const group=t=>/^(?:\d+(?:[.,]\d+)?|[a-zA-Zπ][²³]?)$/.test(t)?t:'('+t+')'
  if(!p.some(t=>t.trim()))return ''
@@ -3010,7 +3070,8 @@ function partText(p){
 }
 function selectedFormula(range){
  const fragment=range.cloneContents()
- for(const el of fragment.querySelectorAll('.writeRoot,.writeFraction')){
+ for(const el of fragment.querySelectorAll('.writeRoot,.writeFraction,.writePower')){
+  if(el.classList.contains('writePower')){el.replaceWith(powerText(el.querySelector('input').value));continue}
   el.replaceWith(partText(Array.from(el.querySelectorAll('input'),t=>t.value)))
  }
  return fragment.textContent.replace(/\u200b/g,'').trim().replace(/\s*\n\s*/g,' ')
@@ -3022,17 +3083,22 @@ function fractionField(top='',bottom=''){
  return '<span class="writeFraction" contenteditable="false" role="group" aria-label="Дробь">'+input('Числитель',top)+input('Знаменатель',bottom)+'</span>'
 }
 function solutionMarkup(parts){
- return parts.map(v=>typeof v==='string'?esc(v):'\u200b'+(v.length===1?radicalField(v[0]):fractionField(...v))+'\u200b').join('')
+ return parts.map(v=>typeof v==='string'?esc(v):'\u200b'+(v.power!==undefined?powerField(v.power):v.length===1?radicalField(v[0]):fractionField(...v))+'\u200b').join('')
 }
 function showSolution(q,r,i,raw){
  const parts=r.formulas?.[i]
  if(!parts)return shownAnswer(q,raw)
- return parts.map(v=>typeof v==='string'?mathDisplay(q,v):v.length===1?radicalHTML(mathDisplay(q,v[0]||'□')):'<span class="mathRatio" role="math"><span>'+mathDisplay(q,v[0]||'□')+'</span><span class="ratioWord"> делить на </span><span>'+mathDisplay(q,v[1]||'□')+'</span></span>').join('')
+ return parts.map(v=>typeof v==='string'?mathDisplay(q,v):v.power!==undefined?powerHTML(mathDisplay(q,v.power||'□')):v.length===1?radicalHTML(mathDisplay(q,v[0]||'□')):'<span class="mathRatio" role="math"><span>'+mathDisplay(q,v[0]||'□')+'</span><span class="ratioWord"> делить на </span><span>'+mathDisplay(q,v[1]||'□')+'</span></span>').join('')
 }
 function writeMath(parts){
  return '<div id="writing" role="textbox" aria-label="Ход решения" aria-multiline="true" contenteditable="true" spellcheck="false" class="mathWriting">'+solutionMarkup(parts)+'</div>'
 }
 function fitFraction(input){
+ const power=input.closest('.writePower')
+ if(power){
+  power.style.setProperty('--power-size',Math.min(38,Math.max(2,input.value.length+1))+'ch')
+  return
+ }
  const radical=input.closest('.writeRoot')
  if(radical){
   radical.style.setProperty('--root-size',(input.value?Math.min(42,Math.max(4,input.value.length+2)):13)+'ch')
@@ -3051,7 +3117,7 @@ function attachWriting(r,i){
   const s=getSelection()
   if(!s.rangeCount)return
   const range=s.getRangeAt(0)
-  if(root.contains(range.commonAncestorContainer)&&!range.startContainer.parentElement?.closest('.writeFraction,.writeRoot')&&!range.startContainer.closest?.('.writeFraction'))bookmark=range.cloneRange()
+  if(root.contains(range.commonAncestorContainer)&&!range.startContainer.parentElement?.closest('.writeFraction,.writeRoot,.writePower')&&!range.startContainer.closest?.('.writeFraction,.writeRoot,.writePower'))bookmark=range.cloneRange()
  }
  function place(range){
   root.focus()
@@ -3076,6 +3142,7 @@ function attachWriting(r,i){
   function walk(n){
    if(n.nodeType===3){text(n.data);return}
    if(n.nodeType!==1)return
+   if(n.classList.contains('writePower')){parts.push({power:n.querySelector('input')?.value||''});return}
    if(n.classList.contains('writeRoot')){parts.push([n.querySelector('input')?.value||'']);return}
    if(n.classList.contains('writeFraction')){
     const inputs=n.querySelectorAll('input')
@@ -3087,9 +3154,9 @@ function attachWriting(r,i){
    n.childNodes.forEach(walk)
   }
   walk(root)
-  if(parts.some(Array.isArray))(r.formulas??={})[i]=parts
+  if(parts.some(p=>typeof p!=='string'))(r.formulas??={})[i]=parts
   else if(r.formulas)delete r.formulas[i]
-  const plain=parts.map(partText).join('')
+  const plain=plainFormula(parts)
   record(plain)
  }
  function moveOut(pair,after=true){
@@ -3113,7 +3180,29 @@ function attachWriting(r,i){
   }
   remember();store()
  }
- root.addSign=insertText
+ root.addSign=value=>{
+  const nested=document.querySelector('.nestedPower input')
+  if(!nested)return insertText(value)
+  nested.setRangeText(value,nested.selectionStart,nested.selectionEnd,'end')
+  nested.focus();nested.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ root.addPower=()=>{
+  if(root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')current=document.activeElement
+  if(current&&root.contains(current)){nestedPower(current);return}
+  const range=rangeHere()
+  const selected=selectedFormula(range)
+  if(!range.collapsed){
+   if(selected&&powerBase(selected)!==selected&&!range.cloneContents().querySelector('.writeFraction,.writeRoot,.writePower')){
+    range.deleteContents()
+    const base=document.createTextNode(powerBase(selected))
+    range.insertNode(base);range.setStartAfter(base)
+   }
+   range.collapse(false)
+  }
+  const frag=range.createContextualFragment(solutionMarkup([{power:''}]))
+  const input=frag.querySelector('input')
+  range.insertNode(frag);input.focus();store()
+ }
  root.addFraction=(radical=false)=>{
   if(root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')current=document.activeElement
   if(current&&root.contains(current)){
@@ -3123,13 +3212,13 @@ function attachWriting(r,i){
     if(a===b)t.setSelectionRange(a+2,a+2)
     t.focus();fitFraction(t);store();return
    }
-   moveOut(current.closest('.writeFraction,.writeRoot'))
+   moveOut(current.closest('.writeFraction,.writeRoot,.writePower'))
   }
   const range=rangeHere()
   const selected=selectedFormula(range)
   range.deleteContents()
   const frag=range.createContextualFragment(solutionMarkup([radical?[selected]:[selected,'']]))
-  const pair=frag.querySelector('.writeFraction,.writeRoot')
+  const pair=frag.querySelector('.writeFraction,.writeRoot,.writePower')
   range.insertNode(frag)
   const t=pair.querySelectorAll('input')[selected&&!radical?1:0]
   fitFraction(t);t.focus();store()
@@ -3149,13 +3238,13 @@ function attachWriting(r,i){
  root.onmousedown=e=>{if(e.target.closest('.rootExit'))e.preventDefault()}
  root.onclick=e=>{
   const button=e.target.closest('.rootExit')
-  if(button)moveOut(button.closest('.writeRoot'))
+  if(button)moveOut(button.closest('.writeRoot,.writePower'))
  }
  root.onkeydown=e=>{
   const t=e.target
   if(e.isComposing)return
   if(t.tagName==='INPUT'){
-   const radical=t.closest('.writeRoot')
+   const radical=t.closest('.writeRoot,.writePower')
    if(radical){
     const back=e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey||e.key==='ArrowLeft'&&t.selectionEnd===0
     const remove=e.key==='Backspace'&&!t.value
@@ -3191,7 +3280,7 @@ function attachWriting(r,i){
     next=back?node.previousSibling:node.nextSibling
    }else next=node.childNodes[at-(back?1:0)]
    while(next?.nodeType===3&&!next.data.replace(/\u200b/g,''))next=back?next.previousSibling:next.nextSibling
-   if(next?.matches?.('.writeFraction,.writeRoot')){e.preventDefault();next.remove();store()}
+   if(next?.matches?.('.writeFraction,.writeRoot,.writePower')){e.preventDefault();next.remove();store()}
   }
  }
 }
@@ -3208,14 +3297,15 @@ function insertFraction(radical=false){
   range.setStart(node,Math.min(start,node.length||0));range.setEnd(node,Math.min(end,node.length||0))
   const s=getSelection();s.removeAllRanges();s.addRange(range)
  }
- t.addFraction(radical)
+ if(radical==='power')t.addPower()
+ else t.addFraction(radical)
 }
 
 
 function editor(q,r,i){
  if(q.a)return '<input class="field" placeholder="Краткий ответ" value="'+esc(r.answers[i])+'" oninput="record(this.value)">'
  let math=q.s==='m'
- return '<h3>'+(q.kind?theme(q):'Развёрнутый ответ')+'</h3>'+(math?'<div class="short" onmousedown="event.preventDefault()"><button type="button" class="outline addFraction" onclick="insertFraction()"><span aria-hidden="true"><i>a</i><i>b</i></span>Дробь</button><button type="button" class="outline addRoot" onclick="insertFraction(true)"><span aria-hidden="true">√</span>Корень</button>'+[...'π²³±≤≥≠∞∪∈⇒∠'].map(x=>btn(x,"insertSign('"+x+"')",'outline')).join('')+'</div>':'')+(math&&r.formulas?.[i]?writeMath(r.formulas[i]):'<textarea id="writing" spellcheck="true" rows="9" placeholder="'+(math?'Запиши ход решения по шагам':'Напиши текст здесь')+'" oninput="record(this.value)">'+esc(r.answers[i])+'</textarea>')+'<div id="count" class="label"></div>'+(math&&q.key!=='Доказательство'?'<label>Итоговый ответ<input class="field" placeholder="Без единиц, несколько значений через ;" value="'+esc(r.final?.[i])+'" oninput="(active.final??={})[active.pos]=this.value;record(active.answers[active.pos])"></label>':'')
+ return '<h3>'+(q.kind?theme(q):'Развёрнутый ответ')+'</h3>'+(math?'<div class="short" onmousedown="event.preventDefault()"><button type="button" class="outline addFraction" onclick="insertFraction()"><span aria-hidden="true"><i>a</i><i>b</i></span>Дробь</button><button type="button" class="outline addRoot" onclick="insertFraction(true)"><span aria-hidden="true">√</span>Корень</button><button type="button" class="outline addPower" onclick="insertFraction(\'power\')"><span aria-hidden="true">x<sup>n</sup></span>Степень</button>'+[...'π±≤≥≠∞∪∈⇒∠'].map(x=>btn(x,"insertSign('"+x+"')",'outline')).join('')+'</div>':'')+(math&&r.formulas?.[i]?writeMath(r.formulas[i]):'<textarea id="writing" spellcheck="true" rows="9" placeholder="'+(math?'Запиши ход решения по шагам':'Напиши текст здесь')+'" oninput="record(this.value)">'+esc(r.answers[i])+'</textarea>')+'<div id="count" class="label"></div>'+(math&&q.key!=='Доказательство'?'<label>Итоговый ответ<input class="field" placeholder="Без единиц, несколько значений через ;" value="'+esc(r.final?.[i])+'" oninput="(active.final??={})[active.pos]=this.value;record(active.answers[active.pos])"></label>':'')
 }
 function insertSign(x){let t=document.querySelector('#writing');if(t.addSign)return t.addSign(x);t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.focus();record(t.value)}
 const words=t=>t.toLowerCase().match(/\p{L}+(?:-\p{L}+)*/gu)||[]
