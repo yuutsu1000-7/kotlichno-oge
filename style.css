@@ -237,3 +237,22 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .writeFraction input{box-sizing:border-box;min-width:0;width:100%;height:37px;line-height:1.2;padding:4px;border:1px solid transparent;border-radius:5px;background:#ffffff08;text-align:center;font-size:17px;cursor:text;color:inherit;margin:0}
 .writeFraction input:focus{outline:none;border-color:#c798fc;background:#b97fff12}
 .writeFraction input::placeholder{font-size:14px}
+
+.short .addRoot{color:#d9b6ff;border-color:#875ab1;display:inline-flex;align-items:center;gap:6px}
+.addRoot span{font:24px/1 "Cambria Math",serif}
+.mathRoot{display:inline-flex;vertical-align:middle;align-items:stretch;margin:.12em .12em;max-width:100%;line-height:1.35}
+.mathRoot:before{content:"";flex:0 0 .94em;background:currentColor;clip-path:polygon(0 60%,24% 50%,46% 79%,87% 0,100% 0,100% 1.6px,94% 1.6px,51% 100%,42% 100%,18% 60%,4% 66%)}
+.mathRoot>span{border-top:1.6px solid currentColor;min-width:0;padding:.06em .22em .02em}
+.writeRoot{display:inline-flex;vertical-align:middle;align-items:center;max-width:calc(100% - 8px);gap:3px;margin:4px}
+.writeRoot .mathRoot{font-size:21px;color:#ecdfff;margin:0;min-width:0}
+.writeRoot .mathRoot>span{padding:3px 2px 0}
+.writeRoot input{box-sizing:border-box;width:calc(var(--root-size,13ch) + 16px);max-width:100%;min-width:0;height:38px;margin:0;padding:5px 7px;line-height:1.2;background:#ffffff08;border:1px solid transparent;border-radius:5px;font-size:17px;color:inherit}
+.writeRoot input::placeholder{font-size:14px}
+.writeRoot input:focus{outline:none;border-color:#c798fc;background:#b97fff12}
+.writeRoot .rootExit{padding:0;min-height:0;min-width:30px;height:34px;align-items:center;justify-content:center;border:0;border-radius:8px;color:#d9b6ff;background:#b97fff19;font-size:20px;display:none}
+.writeRoot:focus-within .rootExit{display:inline-flex}
+
+.mathRoot:before{width:.94em}
+.mathRoot>span{white-space:nowrap}
+.reading .mathRoot,#mathPreview .mathRoot,.mathRatio .mathRoot{max-width:none}
+.writeRoot input{font-family:Manrope,Arial,sans-serif}
