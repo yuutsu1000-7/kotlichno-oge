@@ -120,7 +120,7 @@ function run(){
  const forward=next?'К '+(next.label.startsWith('Раздел')?'разделу ':'части ')+next.label.split(' ')[1]:'Дальше'
  app.innerHTML='<div class="row title"><h2>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</h2>'+btn('Сохранить и выйти',exit,'link')+'</div><div class="cols session"><div class="box taskPane">'+
  (parts.length>1?'<div class="partTitle">'+part.label+' · '+part.desc+'</div>':'')+
- '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
+ '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+(q.s==='m'?'<div id="mathPreview" aria-label="Предпросмотр записи дробей" hidden></div>':'')+
  '<div class="row flow">'+(i?btn('Назад','jump('+(i-1)+')','outline'):'<span></span>')+(i<r.ids.length-1?btn(forward,'jump('+(i+1)+')','primary'):btn('Завершить работу','confirmEnd()','primary'))+'</div></div>'+
  '<aside class="box navigator"><div class="row"><h3>Задание '+(i+1)+' из '+r.ids.length+'</h3><b id="time"></b></div>'+numberPanel(r)+'<p class="label" id="saved"></p>'+btn('Проверить работу','confirmEnd()','outline')+'</aside></div>'
  attachPad(r,i);attachGraph(q,r,i);attachGeo(q,r,i);record(r.answers[i]||'');tick()
@@ -207,7 +207,7 @@ function attachPad(r,i){
 }
 
 
-function record(s){counter(s);active.answers[active.pos]=s;updatePanel();save();document.querySelector('#saved').textContent='Заполнено '+active.ids.filter((_,k)=>filled(active,k)).length+' из '+active.ids.length}
+function record(s){counter(s);active.answers[active.pos]=s;refreshMathPreview(active);updatePanel();save();document.querySelector('#saved').textContent='Заполнено '+active.ids.filter((_,k)=>filled(active,k)).length+' из '+active.ids.length}
 function jump(i){active.pos=i;save();run()}
 function tick(){
  let el=document.querySelector('#time')
@@ -233,8 +233,94 @@ function decimal(value){
 }
 function num(s){const n=decimal(s);return n===null?NaN:Number(n)}
 function sameDecimal(a,b){const n=decimal(a);return n!==null&&n===decimal(b)}
+
+// Keep the original input for grading. Only escaped tokens enter the display.
+function fractionLine(line){
+ if(!/[\/⁄]/.test(line)||line.length>12000||line.split(/[\/⁄]/).length>160)return esc(line)
+ const tokens=line.match(/https?:\/\/\S+|\d{3}\/\d{2}(?=\s*[RР]\d)|(?:\d+(?:[.,]\d+)?[a-zA-Zπ]*|[a-zA-Zπ]+)(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|\^-?\d+)?|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|[ \t]+|./gu)||[]
+ const stack=[[]]
+ function render(items){
+  const done=[]
+  for(let i=0;i<items.length;i++){
+   const token=items[i]
+   if(token.raw==='/'||token.raw==='⁄'){
+    let left=done.length-1,right=i+1
+    if(done[left]?.space)left--
+    if(items[right]?.space)right++
+    const sign=/^[-−+]$/.test(items[right]?.raw)?items[right++].html:''
+    if(sign&&items[right]?.space)right++
+    if(done[left]?.atom&&items[right]?.atom){
+     const num=done[left],den=items[right]
+     // Gather factors to the left of the division, leaving sums outside.
+     let first=left
+     while(first>0){
+      let j=first-1
+      if(done[j]?.space)j--
+      if(/^[·⋅×*]$/.test(done[j]?.raw)){
+       j--;if(done[j]?.space)j--
+      }else if(j!==first-1)break
+      if(!done[j]?.atom)break
+      first=j
+     }
+     const a=first===left?(num.inner??num.html):done.slice(first,left+1).map(t=>t.html).join('')
+     const b=sign+(sign?den.html:(den.inner??den.html))
+     const html='<span class="mathRatio" role="math"><span>'+a+'</span><span class="ratioWord"> делить на </span><span>'+b+'</span></span>'
+     done.length=first
+     done.push({atom:true,html});i=right;continue
+    }
+   }
+   done.push(token)
+  }
+  return done.map(t=>t.html).join('')
+ }
+ for(const raw of tokens){
+  let row=stack.at(-1)
+  if(raw==='('&&stack.length<24){stack.push([]);continue}
+  let atom=/^[\da-zA-Zπ]/.test(raw)&&!raw.includes('/'),html=esc(raw),inner
+  if(raw===')'&&stack.length>1){
+   const content=stack.pop()
+   row=stack.at(-1)
+   inner=render(content)
+   html='('+inner+')'
+   atom=content.length>0
+  }
+  const prev=row.at(-1)
+  if(prev?.atom&&/^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/.test(raw)){prev.html+=html;delete prev.inner;continue}
+  if(atom&&prev?.raw==='√'){row.pop();html='√'+html;inner=undefined}
+  row.push({raw,html,inner,atom,space:/^[ \t]+$/.test(raw)})
+ }
+ while(stack.length>1){const t=stack.pop();stack.at(-1).push({html:'('+render(t)})}
+ return render(stack[0])
+}
+function mathDisplay(q,text){
+ if(q?.s!=='m'||!/[\/⁄]/.test(text))return esc(text)
+ return String(text).split('\n').map(fractionLine).join('\n')
+}
+function richDisplay(q){
+ if(q.s!=='m'||q.n<=5||!/\d\/\d/.test(q.rich))return q.rich
+ // Preserve existing MathML, attributes, entities and embedded images.
+ return q.rich.replace(/<math\b[^>]*>[\s\S]*?<\/math>|<[^>]+>|[^<]+/g,t=>t.startsWith('<')?t:t.replace(/(?:\d*√)?\d+\/\d+/g,v=>fractionLine(v)))
+}
+function bankStatement(q){
+ if(q.s==='m'&&q.rich?.includes('<mfrac')){
+  const plain=richDisplay(q).replace(/<img\b[^>]*>/g,'').replace(/<\/?p>/g,' ')
+  return '<div class="space ratioSnippet">'+plain+'</div>'
+ }
+ const t=(q.t||q.rich?.replace(/<[^>]*>/g,' ')||q.print?.body.filter(t=>typeof t==='string').join(' ')||subjects[q.s]+' · № '+q.n).replaceAll('$IMAGE','').slice(0,170)
+ return '<p class="space">'+mathDisplay(q,t)+'</p>'
+}
+function refreshMathPreview(r){
+ const panel=document.querySelector('#mathPreview')
+ if(!panel)return
+ const q=get(r.ids[r.pos])
+ const parts=[r.answers[r.pos],r.final?.[r.pos]].filter(Boolean).map(t=>mathDisplay(q,t)).filter(html=>html.includes('class="mathRatio"'))
+ panel.hidden=!parts.length
+ panel.innerHTML=parts.join('<br>')
+}
+
+
 function shownAnswer(q,v){
- if(!['m','fi'].includes(q.s)||decimal(v)===null)return esc(v)
+ if(!['m','fi'].includes(q.s)||decimal(v)===null)return mathDisplay(q,v)
  return esc(answerText(v).replace(/^-/, '−').replace('.',','))
 }
 const score=r=>r.ids.filter((_,i)=>correct(r,i)).length+' из '+r.ids.length
@@ -489,7 +575,7 @@ function source(q){
 }
 function bank(){
  menu(1);let a=pool().filter(q=>matches(q,filter)).sort((a,b)=>a.n-b.n)
- app.innerHTML='<h1>Банк заданий</h1>'+selector()+'<div class="row sub">'+options(['Все темы',...allThemes()],filter,'filter=this.value===\'Все темы\'?\'\':this.value;limit=12;bank()')+'<b>'+plural(a.length)+'</b></div><div class="list">'+a.slice(0,limit).map(q=>'<div class="box"><div class="row"><b>'+theme(q)+'</b>'+source(q)+'</div><p class="space">'+esc((q.t||q.rich?.replace(/<[^>]*>/g,' ')||q.print?.body.filter(t=>typeof t==='string').join(' ')||subjects[q.s]+' · № '+q.n).replaceAll('$IMAGE','').slice(0,170))+'</p>'+btn('Решить',"create([get('"+q.id+"')],'Задание № "+q.n+"')",'outline')+'</div>').join('')+'</div>'+(limit<a.length?btn('Показать ещё','let y=scrollY;limit+=12;bank();scrollTo(0,y)','outline space'):'')
+ app.innerHTML='<h1>Банк заданий</h1>'+selector()+'<div class="row sub">'+options(['Все темы',...allThemes()],filter,'filter=this.value===\'Все темы\'?\'\':this.value;limit=12;bank()')+'<b>'+plural(a.length)+'</b></div><div class="list">'+a.slice(0,limit).map(q=>'<div class="box"><div class="row"><b>'+theme(q)+'</b>'+source(q)+'</div>'+bankStatement(q)+btn('Решить',"create([get('"+q.id+"')],'Задание № "+q.n+"')",'outline')+'</div>').join('')+'</div>'+(limit<a.length?btn('Показать ещё','let y=scrollY;limit+=12;bank();scrollTo(0,y)','outline space'):'')
 }
 function page(q,j,answers=false){
  let max=answers?q.pages:q.end,lo=answers?q.end:2
@@ -514,17 +600,17 @@ function expandGraph(el){
  copy.onclick=()=>dlg.close()
  dlg.onclose=()=>dlg.className=''
 }
-function readBlocks(rows){
+function readBlocks(rows,q){
  return rows.map(t=>{
   if(typeof t==='string'){
    let item=t.match(/^(\d{1,2}|[А-ЯA-Z])\)\s+(.+)$/u)
-   if(item)return '<div class="choice"><span>'+item[1]+')</span><div>'+esc(item[2])+'</div></div>'
-   return '<p>'+esc(t)+'</p>'
+   if(item)return '<div class="choice"><span>'+item[1]+')</span><div>'+mathDisplay(q,item[2])+'</div></div>'
+   return '<p>'+mathDisplay(q,t)+'</p>'
   }
   if(typeof t[1]==='number')return diagram(t)
   return '<div class="tabScroll" tabindex="0"><table>'+t.map((line,i)=>{
    let cell=i?'td':'th'
-   return '<tr>'+line.split('|').map(v=>'<'+cell+'>'+esc(v)+'</'+cell+'>').join('')+'</tr>'
+   return '<tr>'+line.split('|').map(v=>'<'+cell+'>'+mathDisplay(q,v)+'</'+cell+'>').join('')+'</tr>'
   }).join('')+'</table></div>'
  }).join('')
 }
@@ -532,9 +618,9 @@ function readProblem(q){
  const {body,context}=q.print
  const media=q.s.endsWith('ya')&&q.n<=11?'<audio controls preload="none" src="'+figureURL(q.doc+'.mp3')+'"></audio>':''
  const extra=q.s==='inf'&&q.n>10?'<p class="label">Файлы для задания есть в ZIP по ссылке выше.</p>':''
- const common=context?.length?'<details class="common" '+(q.s==='m'&&q.n===1?'open':'')+'><summary>'+(q.s==='m'?'Общее условие для № 1–5':'Материалы к заданию')+'</summary>'+readBlocks(context)+'</details>':''
+ const common=context?.length?'<details class="common" '+(q.s==='m'&&q.n===1?'open':'')+'><summary>'+(q.s==='m'?'Общее условие для № 1–5':'Материалы к заданию')+'</summary>'+readBlocks(context,q?.n<=5?null:q)+'</details>':''
  const original=q.doc?page(q,q.page):(q.n<=5?picture(q.e):'')+picture(q.id)
- return '<div class="problem typeset">'+media+extra+'<div class="statement">'+readBlocks(body)+'</div>'+common+'<details class="facsimile"><summary>Оригинал ФИПИ</summary>'+original+'</details></div>'
+ return '<div class="problem typeset">'+media+extra+'<div class="statement">'+readBlocks(body,q)+'</div>'+common+'<details class="facsimile"><summary>Оригинал ФИПИ</summary>'+original+'</details></div>'
 }
 
 
@@ -552,7 +638,7 @@ function problem(q){
  }
 
  let i=0
- return '<div class="problem">'+(q.kind==='summary'?'<div class="row">'+btn('Прослушать',"speak('"+q.id+"')",'outline')+btn('Остановить','stopAudio()','link')+'</div><small id="speech">Озвучка браузера</small>':'')+(q.base?'<details '+(q.kind==='summary'?'':'open')+'><summary>Исходный текст</summary><p class="reading">'+esc(q.base)+'</p></details>':'')+(q.s==='m'&&q.n<=5?'<details '+(active?.ids.find(id=>get(id)?.e===q.e)===q.id?'open':'')+'><summary>Общее условие</summary>'+picture(q.e)+'</details>':'')+(q.rich|| (q.t?esc(q.t).replaceAll('$IMAGE',()=>'<img class="formula" src="'+q.pics[i++]+'">'):picture(q.id)))+'</div>'
+ return '<div class="problem">'+(q.kind==='summary'?'<div class="row">'+btn('Прослушать',"speak('"+q.id+"')",'outline')+btn('Остановить','stopAudio()','link')+'</div><small id="speech">Озвучка браузера</small>':'')+(q.base?'<details '+(q.kind==='summary'?'':'open')+'><summary>Исходный текст</summary><p class="reading">'+esc(q.base)+'</p></details>':'')+(q.s==='m'&&q.n<=5?'<details '+(active?.ids.find(id=>get(id)?.e===q.e)===q.id?'open':'')+'><summary>Общее условие</summary>'+picture(q.e)+'</details>':'')+((q.rich&&richDisplay(q))|| (q.t?mathDisplay(q,q.t).replaceAll('$IMAGE',()=>'<img class="formula" src="'+q.pics[i++]+'">'):picture(q.id)))+'</div>'
 }
 // In this catalogue all 60 sign charts are non-strict inequalities.
 // Each zero and excluded value is a finite boundary or a singleton in the key.
@@ -2691,7 +2777,7 @@ function axisReview(q,r,i){
  const d=r.axes[i],{target,issues}=axisCheck(q,d)
  return '<div class="axBox axReview"><strong class="'+(issues.length?'bad':'good')+'">'+(issues.length?'Проверь рисунок':'Рисунок верный')+'</strong><p class="axTip">'+(d.reverse?'Правая часть − левая':'Левая часть − правая')+'</p>'+axisDrawing(q,d)+
  (issues.length?'<ul>'+issues.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul><details><summary>Верный рисунок</summary>'+axisDrawing(q,target)+'</details>':'<p>Точки, заливка и знаки верны.</p>')+
- '<p>Множество решений <b>'+esc(q.key)+'</b></p><details><summary>Проверка подстановкой</summary>'+axisProof(q,d).map(row=>'<p>'+esc(row)+'</p>').join('')+'</details></div>'
+ '<p>Множество решений <b>'+mathDisplay(q,q.key)+'</b></p><details><summary>Проверка подстановкой</summary>'+axisProof(q,d).map(row=>'<p>'+mathDisplay(q,row)+'</p>').join('')+'</details></div>'
 }
 
 
@@ -2779,7 +2865,7 @@ function mathCheck(q,t,v){
 function mark(i,v){let y=scrollY;active.marks[i]=v;save();review();scrollTo(0,y)}
 function solutions(q){
  if(q.s==='m'&&q.n===19&&['o2519_43','o2619_18'].includes(q.id))return '<details class="worked"><summary>Ход решения</summary><p>1) Верно. Через точку вне прямой можно провести единственную прямую, параллельную данной.</p><p>2) Неверно. У прямоугольника со сторонами 2 и 3 диагонали равны, но соседние стороны разной длины. Такой прямоугольник не является ромбом.</p><p>3) Верно по определению окружности. Все её точки удалены от центра на расстояние, равное радиусу.</p><p>Подходят утверждения 1 и 3. Ответ <b>13</b>.</p></details>'
- if(q.id==='math7A2A9D')return '<details class="worked"><summary>Ход решения</summary><p>Приведём дроби к знаменателю 50. Для этого умножим числитель и знаменатель первой дроби на 2.</p><p>1/25 = 2/50</p><p>2/50 − 7/50 = (2 − 7)/50 = −5/50 = −1/10 = <b>−0,1</b></p></details>'
+ if(q.id==='math7A2A9D')return '<details class="worked"><summary>Ход решения</summary><p>Приведём дроби к знаменателю 50. Для этого умножим числитель и знаменатель первой дроби на 2.</p><p>'+mathDisplay(q,'1/25 = 2/50')+'</p><p>'+mathDisplay(q,'2/50 − 7/50 = (2 − 7)/50 = −5/50 = −1/10')+' = <b>−0,1</b></p></details>'
  if(q.extra&&q.s!=='li')return '';if(q.doc)return '<details><summary>Ключи и критерии ФИПИ</summary>'+page(q,q.end,true)+'</details>'
  if(q.sol?.length)return '<details><summary>Решение ФИПИ</summary>'+q.sol.map(n=>picture(q.e[0]+n)).join('')+'</details>'
  return ''
@@ -2791,7 +2877,7 @@ function reviewCacheKey(i){return 'kotlichno-review-15-'+active.date+'-'+active.
 function setAxisMode(el,i){
  const box=el.closest('.coach')
  box.querySelector('.cloudProgress').textContent=''
- box.querySelector('.result').textContent=readCachedReview(i,el.value==='text'?'-text':'')
+ box.querySelector('.result').innerHTML=mathDisplay(get(active.ids[i]),readCachedReview(i,el.value==='text'?'-text':''))
 }
 function readCachedReview(i,suffix=''){
  try{return sessionStorage.getItem(reviewCacheKey(i)+suffix)||''}catch{return ''}
@@ -2801,7 +2887,7 @@ function coachPanel(i){
  const previous=readCachedReview(i)
  const choose=drawing&&(active.answers[i]?.trim()||active.final?.[i]?.trim())?'<select class="axMode" aria-label="Что проверить" onchange="setAxisMode(this,'+i+')"><option value="axis">Проверить рисунок</option><option value="text">Проверить решение</option></select>':''
  return '<details class="coach"><summary>'+(drawing?'Проверить рисунок с ИИ':'Разобрать с ИИ')+'</summary>'+choose+
- '<div class="reading result" dir="auto">'+esc(previous)+'</div>'+
+ '<div class="reading result" dir="auto">'+mathDisplay(get(active.ids[i]),previous)+'</div>'+
  '<p class="label">Выбери бесплатный сервис. Он получит текст этого задания, твой ответ'+(hasDrawing(active,i)?', данные рисунка':'')+' и ключ, если он есть. Не указывай личные данные. Черновик останется на устройстве.</p>'+
  '<div class="cloudActions">'+
  '<button type="button" class="primary" data-via="classic" onclick="runCoach(this,'+i+')">Разобрать без входа <span>16+</span></button>'+
@@ -2897,7 +2983,7 @@ async function runCoach(button,i){
   const text=await Promise.race([cancelled,via==='classic'?classicReview(messages,signal):puterReview(button,messages,signal,status)])
   if(!text||signal.aborted)return
   const report=diagram?geoBank[active.ids[i]]?verifiedGeoReport(get(active.ids[i]),active.geo[i],text):graphBank[active.ids[i]]?verifiedGraphReport(get(active.ids[i]),active.graphs[i],text):verifiedAxisReport(get(active.ids[i]),active.axes[i],text):{verified:true,text}
-  result.textContent=report.text
+  result.innerHTML=mathDisplay(get(active.ids[i]),report.text)
   status.textContent=!report.verified?'Результат сверен с расчётом':via==='classic'?'Разбор от Pollinations':'Разбор от Gemma · Puter'
   try{sessionStorage.setItem(key,report.text)}catch{}
   if(box.open&&result.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'})
@@ -2992,7 +3078,7 @@ function review(){
  let part=sections(r).find(p=>p.start===i)
  let header=part&&part.label&&sections(r).length>1?'<h2 class="reviewPart">'+part.label+' · '+part.desc+'</h2>':''
  return header+'<section class="box"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+graphReview(q,r,i)+geoReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?shownAnswer(q,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
- (q.a?'<div class="answerRow"><span>Ключ</span><b>'+[...new Set([q.a,...q.alt||[],...(q.s==='m'&&q.n===19?['31']:[])])].map(x=>shownAnswer(q,x)).join(' / ')+'</b></div>'+(!ok&&given&&q.s==='m'&&q.id!=='math7A2A9D'?'<div class="note">'+esc(q.n===19?'':diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+esc(t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+(given?coachPanel(i):'')+
+ (q.a?'<div class="answerRow"><span>Ключ</span><b>'+[...new Set([q.a,...q.alt||[],...(q.s==='m'&&q.n===19?['31']:[])])].map(x=>shownAnswer(q,x)).join(' / ')+'</b></div>'+(!ok&&given&&q.s==='m'&&q.id!=='math7A2A9D'?'<div class="note">'+esc(q.n===19?'':diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+mathDisplay(q,t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+(given?coachPanel(i):'')+
  '</section>'
  }).join('')+'</div></div>'
 }
