@@ -84,7 +84,7 @@ function orderRun(r){
  const order=r.ids.map((_,k)=>k).sort((a,b)=>byExamNumber(get(r.ids[a]),get(r.ids[b])))
  if(order.every((k,i)=>k===i))return
  r.pos=order.indexOf(r.pos)
- for(const key of ['answers','final','marks','feedback','axes'])if(r[key]){
+ for(const key of ['answers','final','marks','feedback','axes','graphs'])if(r[key]){
   const old=r[key]
   r[key]=Object.fromEntries(order.flatMap((k,i)=>Object.hasOwn(old,k)?[[i,old[k]]]:[]))
  }
@@ -120,10 +120,10 @@ function run(){
  const forward=next?'К '+(next.label.startsWith('Раздел')?'разделу ':'части ')+next.label.split(' ')[1]:'Дальше'
  app.innerHTML='<div class="row title"><h2>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</h2>'+btn('Сохранить и выйти',exit,'link')+'</div><div class="cols session"><div class="box taskPane">'+
  (parts.length>1?'<div class="partTitle">'+part.label+' · '+part.desc+'</div>':'')+
- '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
+ '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
  '<div class="row flow">'+(i?btn('Назад','jump('+(i-1)+')','outline'):'<span></span>')+(i<r.ids.length-1?btn(forward,'jump('+(i+1)+')','primary'):btn('Завершить работу','confirmEnd()','primary'))+'</div></div>'+
  '<aside class="box navigator"><div class="row"><h3>Задание '+(i+1)+' из '+r.ids.length+'</h3><b id="time"></b></div>'+numberPanel(r)+'<p class="label" id="saved"></p>'+btn('Проверить работу','confirmEnd()','outline')+'</aside></div>'
- attachPad(r,i);record(r.answers[i]||'');tick()
+ attachPad(r,i);attachGraph(q,r,i);record(r.answers[i]||'');tick()
 }
 function confirmEnd(){
  let r=active,missing=r.ids.filter((_,i)=>!filled(r,i)).length
@@ -616,6 +616,348 @@ function axisDrawing(q,d,edit=false){
  const width=d.pts.some(p=>axisNum(p.x).length>4)?91:48
  return '<div class="axScroll"><div class="axScale" style="min-width:'+((d.pts.length+1)*width+18)+'px">'+html+'<span class="axStart">−∞</span><span class="axEnd">+∞</span></div></div>'
 }
+const graphBank={
+"graphproof90FF4E":[[[-13, 3, -5, 9], [-4], [[-4, 6, 0], [-4, -1, 1]], "{x^2+6x+7;x+10;при;при;x≥-4,;x<-4."],[x=>x+10,x=>(x*x)+6*x+7]],
+"graphproof675547":[[[-12, 3, -10, 3], [], [], "x^2+14x-3|x+8|+48"],[x=>(x*x)+14*x-3*Math.abs(x+8)+48]],
+"graphproof6DCB49":[[[-8, 10, -16, 10], [], [], "|x|⋅(x-1)-6x"],[x=>Math.abs(x)*(x-1)-6*x]],
+"graphproofF98AF0":[[[-3, 12, -3, 12], [], [], "4|x-3|-x^2+8x-15"],[x=>4*Math.abs(x-3)-(x*x)+8*x-15]],
+"graphproofF486F7":[[[-8, 4, -4, 10], [], [], "x|x|+2|x|-3x"],[x=>x*Math.abs(x)+2*Math.abs(x)-3*x]],
+"graphproofA58BF6":[[[-12, 3, -3, 10], [], [], "4|x+6|-x^2-11x-30"],[x=>4*Math.abs(x+6)-(x*x)-11*x-30]],
+"graphproof1D2900":[[[-4, 6, -6, 4], [], [], "|x|⋅(x-1)-2x"],[x=>Math.abs(x)*(x-1)-2*x]],
+"graphproof5A5902":[[[-7, 5, -4, 7], [], [], "|x|⋅(x+1)-3x"],[x=>Math.abs(x)*(x+1)-3*x]],
+"graphproof447D77":[[[-5, 7, -8, 3], [2], [[2, -4, 0], [2, -5, 1]], "{-x^2+8x-17;-x-2;при;при;x≥2,;x<2."],[x=>-x-2,x=>-(x*x)+8*x-17]],
+"graphproofE4D078":[[[-5, 7, -7, 4], [], [], "|x|⋅(x-1)-3x"],[x=>Math.abs(x)*(x-1)-3*x]],
+"graphproofF708B3":[[[-3, 10, -6, 3], [], [], "x^2-9x-2|x-4|+20"],[x=>(x*x)-9*x-2*Math.abs(x-4)+20]],
+"graphproofD35EB0":[[[-5, 3, -5, 3], [-2], [[-2, -2.0, 0]], "((0,5x^2+x)⋅|x|)/(x+2)"],[x=>((0.5*(x*x)+x)*Math.abs(x))/(x+2),x=>((0.5*(x*x)+x)*Math.abs(x))/(x+2)]],
+"graphproof5BD2BC":[[[-4, 6, -3, 7], [-1], [[-1, 2, 0], [-1, 0, 1]], "{-x^2+2x+3;-x+1;при;при;x≥-1,;x<-1."],[x=>-x+1,x=>-(x*x)+2*x+3]],
+"graphproof9E02BA":[[[-5, 6, -3, 8], [1], [[1, 3, 0], [1, 5, 1]], "{x^2-6x+10;x+2;при;при;x≥1,;x<1."],[x=>x+2,x=>(x*x)-6*x+10]],
+"graphproof9600B6":[[[-4, 3, -4, 3], [-1], [[-1, -0.75, 0]], "((0,75x^2+0,75x)⋅|x|)/(x+1)"],[x=>((0.75*(x*x)+0.75*x)*Math.abs(x))/(x+1),x=>((0.75*(x*x)+0.75*x)*Math.abs(x))/(x+1)]],
+"graphproof6E2FBC":[[[-5, 11, -12, 3], [], [], "x^2-5x-5|x-2|+6"],[x=>(x*x)-5*x-5*Math.abs(x-2)+6]],
+"graphproof85AFB6":[[[-11, 5, -4, 19], [], [], "|x|⋅(x+3)-5x"],[x=>Math.abs(x)*(x+3)-5*x]],
+"graphproof43A519":[[[-7, 4, -7, 3], [-4], [[-4, -4.0, 0]], "((0,25x^2+x)⋅|x|)/(x+4)"],[x=>((0.25*(x*x)+x)*Math.abs(x))/(x+4),x=>((0.25*(x*x)+x)*Math.abs(x))/(x+4)]],
+"graphproof68001C":[[[-3, 7, -5, 4], [3], [[3, 1, 0], [3, -1, 1]], "{x^2-8x+14;x-2;при;при;x≥3,;x<3."],[x=>x-2,x=>(x*x)-8*x+14]],
+"graphproof32AB12":[[[-4, 3, -4, 3], [-1], [[-1, -1.0, 0]], "((x^2+x)⋅|x|)/(x+1)"],[x=>(((x*x)+x)*Math.abs(x))/(x+1),x=>(((x*x)+x)*Math.abs(x))/(x+1)]],
+"graphproof36C01E":[[[-7, 5, -3, 7], [], [], "3|x+2|-x^2-3x-2"],[x=>3*Math.abs(x+2)-(x*x)-3*x-2]],
+"graphproofDB3225":[[[-3, 6, -6, 3], [2], [[2, -1, 0], [2, -2, 1]], "{x^2-6x+6;x-3;при;при;x≥2,;x<2."],[x=>x-3,x=>(x*x)-6*x+6]],
+"graphproofB817D5":[[[-8, 6, -3, 10], [], [], "4|x+2|-x^2-3x-2"],[x=>4*Math.abs(x+2)-(x*x)-3*x-2]],
+"graphproofAD9AD9":[[[-4, 5, -3, 4], [2], [[2, 1.0, 0]], "((0,25x^2-0,5x)⋅|x|)/(x-2)"],[x=>((0.25*(x*x)-0.5*x)*Math.abs(x))/(x-2),x=>((0.25*(x*x)-0.5*x)*Math.abs(x))/(x-2)]],
+"graphproof880BD7":[[[-3, 6, -3, 10], [3], [[3, 6.75, 0]], "((0,75x^2-2,25x)⋅|x|)/(x-3)"],[x=>((0.75*(x*x)-2.25*x)*Math.abs(x))/(x-3),x=>((0.75*(x*x)-2.25*x)*Math.abs(x))/(x-3)]],
+"graphproof89C3D3":[[[-7, 3, -8, 3], [-4], [[-4, -4, 0], [-4, -1, 1]], "{x^2+4x-1;x;при;при;x≥-4,;x<-4."],[x=>x,x=>(x*x)+4*x-1]],
+"graphproof5E5852":[[[-10, 6, -6, 16], [], [], "x|x|+2|x|-5x"],[x=>x*Math.abs(x)+2*Math.abs(x)-5*x]],
+"graphproof91BF55":[[[-4, 12, -12, 3], [], [], "x^2-7x-5|x-3|+12"],[x=>(x*x)-7*x-5*Math.abs(x-3)+12]],
+"graphproofE1EE5C":[[[-6, 3, -3, 6], [-3], [[-3, 0, 0], [-3, 2, 1]], "{-x^2-4x-1;-x-3;при;при;x≥-3,;x<-3."],[x=>-x-3,x=>-(x*x)-4*x-1]],
+"graphproof5C9FAE":[[[-9, 7, -7, 12], [], [], "x|x|+|x|-5x"],[x=>x*Math.abs(x)+Math.abs(x)-5*x]],
+"graphproof32C5AB":[[[-3, 11, -3, 6], [], [], "2|x-5|-x^2+11x-30"],[x=>2*Math.abs(x-5)-(x*x)+11*x-30]],
+"graphproofA2BECD":[[[-3, 5, -3, 6], [2], [[2, 3.0, 0]], "((0,75x^2-1,5x)⋅|x|)/(x-2)"],[x=>((0.75*(x*x)-1.5*x)*Math.abs(x))/(x-2),x=>((0.75*(x*x)-1.5*x)*Math.abs(x))/(x-2)]],
+"graphproofD89894":[[[-10, 8, -10, 16], [], [], "x|x|+|x|-6x"],[x=>x*Math.abs(x)+Math.abs(x)-6*x]],
+"graphproofC7E39A":[[[-4, 3, -4, 3], [-1], [[-1, -0.5, 0]], "((0,5x^2+0,5x)⋅|x|)/(x+1)"],[x=>((0.5*(x*x)+0.5*x)*Math.abs(x))/(x+1),x=>((0.5*(x*x)+0.5*x)*Math.abs(x))/(x+1)]],
+"graphproof7D78E6":[[[-12, 3, -7, 3], [], [], "x^2+13x-3|x+7|+42"],[x=>(x*x)+13*x-3*Math.abs(x+7)+42]],
+"graphproof7B9160":[[[-7, 9, -12, 7], [], [], "x|x|-|x|-5x"],[x=>x*Math.abs(x)-Math.abs(x)-5*x]],
+"graphproofA8A167":[[[-3, 6, -3, 12], [3], [[3, 9.0, 0]], "((x^2-3x)⋅|x|)/(x-3)"],[x=>(((x*x)-3*x)*Math.abs(x))/(x-3),x=>(((x*x)-3*x)*Math.abs(x))/(x-3)]],
+"graphproofC6653F":[[[-3, 7, -3, 11], [4], [[4, 8.0, 0]], "((0,5x^2-2x)⋅|x|)/(x-4)"],[x=>((0.5*(x*x)-2*x)*Math.abs(x))/(x-4),x=>((0.5*(x*x)-2*x)*Math.abs(x))/(x-4)]],
+"graphproofE05C3B":[[[-3, 6, -5, 3], [2], [[2, -2, 0], [2, -1, 1]], "{-x^2+6x-9;-x;при;при;x≥2,;x<2."],[x=>-x,x=>-(x*x)+6*x-9]],
+"graphproofE73835":[[[-6, 3, -4, 6], [-3], [[-3, 1, 0], [-3, -1, 1]], "{-x^2-2x+2;-x-2;при;при;x≥-3,;x<-3."],[x=>-x-2,x=>-(x*x)-2*x+2]],
+"graphproof0B2341":[[[-8, 6, -10, 3], [], [], "x^2+3x-4|x+2|+2"],[x=>(x*x)+3*x-4*Math.abs(x+2)+2]],
+"graphproof772C4F":[[[-8, 8, -7, 7], [-0.4, 0, 0.4], [[-0.4, -2.5, 0], [0.4, -2.5, 0]], "(2,5|x|-1)/(|x|-2,5x^2)"],[x=>(2.5*Math.abs(x)-1)/(Math.abs(x)-2.5*(x*x)),x=>(2.5*Math.abs(x)-1)/(Math.abs(x)-2.5*(x*x)),x=>(2.5*Math.abs(x)-1)/(Math.abs(x)-2.5*(x*x)),x=>(2.5*Math.abs(x)-1)/(Math.abs(x)-2.5*(x*x))]],
+"graphproofB4CE4A":[[[-11, 5, -4, 19], [], [], "x|x|+3|x|-5x"],[x=>x*Math.abs(x)+3*Math.abs(x)-5*x]],
+"graphproof152E49":[[[-3, 4, -11, 3], [1], [[1, -7.25, 0]], "((x^2+6,25)(x-1))/(1-x)"],[x=>(((x*x)+6.25)*(x-1))/(1-x),x=>(((x*x)+6.25)*(x-1))/(1-x)]],
+"graphproof2A2D4E":[[[-3, 4, -3, 4], [1], [[1, 0.5, 0]], "((0,5x^2-0,5x)⋅|x|)/(x-1)"],[x=>((0.5*(x*x)-0.5*x)*Math.abs(x))/(x-1),x=>((0.5*(x*x)-0.5*x)*Math.abs(x))/(x-1)]],
+"graphproofDF7E4D":[[[-3, 5, -8, 3], [2], [[2, -5.0, 0]], "((x^2+1)(x-2))/(2-x)"],[x=>(((x*x)+1)*(x-2))/(2-x),x=>(((x*x)+1)*(x-2))/(2-x)]],
+"graphproofC0BD4C":[[[-6, 3, -3, 4], [], [], "|x^2+5x+6|"],[x=>Math.abs((x*x)+5*x+6)]],
+"graphproof632946":[[[-8, 8, -7, 7], [-4.0, 0], [[-4.0, -1.75, 0]], "-2-(x+4)/(x^2+4x)"],[x=>-2-(x+4)/((x*x)+4*x),x=>-2-(x+4)/((x*x)+4*x),x=>-2-(x+4)/((x*x)+4*x)]],
+"graphproof46EEF6":[[[-7, 3, -3, 12], [-4], [], "{x^2+2x+1приx≥-4,;-(36)/(x)приx<-4."],[x=>-(36)/(x),x=>(x*x)+2*x+1]],
+"graphproof13A5FD":[[[-3, 6, -3, 7], [2, 3], [[3, 0.5, 1], [3, 2, 0]], "{2,5x-1;-3,5x+11;x-1;при;при;при;x<2,;2≤x≤3,;x>3."],[x=>2.5*x-1,x=>-3.5*x+11,x=>x-1]],
+"graphproofAB4DF3":[[[-8, 8, -7, 7], [-0.5, 0, 0.5], [[-0.5, -2.0, 0], [0.5, -2.0, 0]], "(2|x|-1)/(|x|-2x^2)"],[x=>(2*Math.abs(x)-1)/(Math.abs(x)-2*(x*x)),x=>(2*Math.abs(x)-1)/(Math.abs(x)-2*(x*x)),x=>(2*Math.abs(x)-1)/(Math.abs(x)-2*(x*x)),x=>(2*Math.abs(x)-1)/(Math.abs(x)-2*(x*x))]],
+"graphproofCB85F6":[[[-3, 5, -3, 5], [2], [[2, 2.0, 0]], "((0,5x^2-x)⋅|x|)/(x-2)"],[x=>((0.5*(x*x)-x)*Math.abs(x))/(x-2),x=>((0.5*(x*x)-x)*Math.abs(x))/(x-2)]],
+"graphproofEB0FF0":[[[-4, 3, -11, 3], [-1], [[-1, -7.25, 0]], "((x^2+6,25)(x+1))/(-1-x)"],[x=>(((x*x)+6.25)*(x+1))/(-1-x),x=>(((x*x)+6.25)*(x+1))/(-1-x)]],
+"graphproofE993F3":[[[-3, 4, -3, 4], [1], [[1, 1.0, 0]], "((x^2-x)⋅|x|)/(x-1)"],[x=>(((x*x)-x)*Math.abs(x))/(x-1),x=>(((x*x)-x)*Math.abs(x))/(x-1)]],
+"graphproof625FF0":[[[-7, 3, -11, 3], [-4], [[-4, -8.0, 0]], "((0,5x^2+2x)⋅|x|)/(x+4)"],[x=>((0.5*(x*x)+2*x)*Math.abs(x))/(x+4),x=>((0.5*(x*x)+2*x)*Math.abs(x))/(x+4)]],
+"graphproof6250F0":[[[-4, 3, -8, 3], [-1], [[-1, -5.0, 0]], "((x^2+4)(x+1))/(-1-x)"],[x=>(((x*x)+4)*(x+1))/(-1-x),x=>(((x*x)+4)*(x+1))/(-1-x)]],
+"graphproof6D7DF6":[[[-5, 7, -7, 4], [], [], "x|x|-|x|-3x"],[x=>x*Math.abs(x)-Math.abs(x)-3*x]],
+"graphproof46800C":[[[-4, 5, -3, 12], [-1], [], "{x^2-4x+4приx≥-1,;-(9)/(x)приx<-1."],[x=>-(9)/(x),x=>(x*x)-4*x+4]],
+"graphproof768602":[[[-8, 8, -7, 7], [-1.0, 0, 1.0], [[-1.0, -1.0, 0], [1.0, -1.0, 0]], "(|x|-1)/(|x|-x^2)"],[x=>(Math.abs(x)-1)/(Math.abs(x)-(x*x)),x=>(Math.abs(x)-1)/(Math.abs(x)-(x*x)),x=>(Math.abs(x)-1)/(Math.abs(x)-(x*x)),x=>(Math.abs(x)-1)/(Math.abs(x)-(x*x))]],
+"graphproofB3D80F":[[[-8, 8, -7, 7], [-0.25, 0, 0.25], [[-0.25, -4.0, 0], [0.25, -4.0, 0]], "(4|x|-1)/(|x|-4x^2)"],[x=>(4*Math.abs(x)-1)/(Math.abs(x)-4*(x*x)),x=>(4*Math.abs(x)-1)/(Math.abs(x)-4*(x*x)),x=>(4*Math.abs(x)-1)/(Math.abs(x)-4*(x*x)),x=>(4*Math.abs(x)-1)/(Math.abs(x)-4*(x*x))]],
+"graphproof20CD08":[[[-8, 8, -7, 7], [0, 0.7142857142857143], [[0.7142857142857143, 1.4, 0]], "(7x-5)/(7x^2-5x)"],[x=>(7*x-5)/(7*(x*x)-5*x),x=>(7*x-5)/(7*(x*x)-5*x),x=>(7*x-5)/(7*(x*x)-5*x)]],
+"graphproofC1600B":[[[-5, 7, -8, 3], [-2, -1], [], "{x-0,5,еслиx<-2,;-2x-6,5,если-2≤x≤-1,;x-3,5,еслиx>-1,"],[x=>x-0.5,x=>-2*x-6.5,x=>x-3.5]],
+"graphproofC69602":[[[-8, 8, -7, 7], [-2.0, 0], [[-2.0, 3.5, 0]], "3-(x+2)/(x^2+2x)"],[x=>3-(x+2)/((x*x)+2*x),x=>3-(x+2)/((x*x)+2*x),x=>3-(x+2)/((x*x)+2*x)]],
+"graphproof68EB0C":[[[-8, 8, -7, 9], [-5.0, 0], [[-5.0, 5.2, 0]], "5-(x+5)/(x^2+5x)"],[x=>5-(x+5)/((x*x)+5*x),x=>5-(x+5)/((x*x)+5*x),x=>5-(x+5)/((x*x)+5*x)]],
+"graphproof35020B":[[[-5, 11, -3, 12], [], [], "5|x-2|-x^2+5x-6"],[x=>5*Math.abs(x-2)-(x*x)+5*x-6]],
+"graphproof3D9A0A":[[[-10, 6, -6, 16], [], [], "|x|⋅(x+2)-5x"],[x=>Math.abs(x)*(x+2)-5*x]],
+"graphproofFCB77C":[[[-8, 3, -3, 7], [-5], [], "{x^2+6x+9приx≥-5,;-(20)/(x)приx<-5."],[x=>-(20)/(x),x=>(x*x)+6*x+9]],
+"graphproof0D3070":[[[-10, 8, -10, 16], [], [], "|x|⋅(x+1)-6x"],[x=>Math.abs(x)*(x+1)-6*x]],
+"graphproof076977":[[[-7, 5, -4, 7], [], [], "x|x|+|x|-3x"],[x=>x*Math.abs(x)+Math.abs(x)-3*x]],
+"graphproof7AC574":[[[-8, 8, -7, 7], [-0.3333333333333333, 0, 0.3333333333333333], [[-0.3333333333333333, -3.0, 0], [0.3333333333333333, -3.0, 0]], "(3|x|-1)/(|x|-3x^2)"],[x=>(3*Math.abs(x)-1)/(Math.abs(x)-3*(x*x)),x=>(3*Math.abs(x)-1)/(Math.abs(x)-3*(x*x)),x=>(3*Math.abs(x)-1)/(Math.abs(x)-3*(x*x)),x=>(3*Math.abs(x)-1)/(Math.abs(x)-3*(x*x))]],
+"graphproofB80D72":[[[-3, 6, -3, 4], [], [], "|x^2-4x+3|"],[x=>Math.abs((x*x)-4*x+3)]],
+"graphproof1CE27B":[[[-5, 4, -3, 7], [-2], [[-2, 1, 0], [-2, 3, 1]], "{-x^2-2x+3;-x-1;при;при;x≥-2,;x<-2."],[x=>-x-1,x=>-(x*x)-2*x+3]],
+"graphproof158C7B":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(4,5)-(4,5)/(x)|+(x)/(4,5)+(4,5)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(4.5)-(4.5)/(x))+(x)/(4.5)+(4.5)/(x)),x=>(1)/(2)*(Math.abs((x)/(4.5)-(4.5)/(x))+(x)/(4.5)+(4.5)/(x))]],
+"graphproof381A79":[[[-8, 8, -8, 7], [-0.2222222222222222, 0, 0.2222222222222222], [[-0.2222222222222222, -4.5, 0], [0.2222222222222222, -4.5, 0]], "(4,5|x|-1)/(|x|-4,5x^2)"],[x=>(4.5*Math.abs(x)-1)/(Math.abs(x)-4.5*(x*x)),x=>(4.5*Math.abs(x)-1)/(Math.abs(x)-4.5*(x*x)),x=>(4.5*Math.abs(x)-1)/(Math.abs(x)-4.5*(x*x)),x=>(4.5*Math.abs(x)-1)/(Math.abs(x)-4.5*(x*x))]],
+"graphproof4773B7":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(2,5)-(2,5)/(x)|+(x)/(2,5)+(2,5)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(2.5)-(2.5)/(x))+(x)/(2.5)+(2.5)/(x)),x=>(1)/(2)*(Math.abs((x)/(2.5)-(2.5)/(x))+(x)/(2.5)+(2.5)/(x))]],
+"graphproofF0A0B3":[[[-8, 4, -4, 10], [], [], "|x|⋅(x+2)-3x"],[x=>Math.abs(x)*(x+2)-3*x]],
+"graphproof7493BA":[[[-3, 8, -5, 3], [3, 4], [[3, -1, 0], [3, 0.0, 1]], "{x-4;-1,5x+4,5;1,5x-7,5;при;при;при;x<3,;3≤x≤4,;x>4."],[x=>x-4,x=>-1.5*x+4.5,x=>1.5*x-7.5]],
+"graphproofEF61B5":[[[-6, 4, -3, 7], [], [], "|x^2+2x-3|"],[x=>Math.abs((x*x)+2*x-3)]],
+"graphproof4FBE10":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(3)-(3)/(x)|+(x)/(3)+(3)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(3)-(3)/(x))+(x)/(3)+(3)/(x)),x=>(1)/(2)*(Math.abs((x)/(3)-(3)/(x))+(x)/(3)+(3)/(x))]],
+"graphproof4CB11B":[[[-8, 8, -7, 7], [-1.0, 0], [[-1.0, -3.0, 0]], "-4-(x+1)/(x^2+x)"],[x=>-4-(x+1)/((x*x)+x),x=>-4-(x+1)/((x*x)+x),x=>-4-(x+1)/((x*x)+x)]],
+"graphproofF3131F":[[[-6, 3, -3, 8], [-3], [[-3, 1, 0], [-3, 4, 1]], "{-x^2-4x+1;-x-2;при;при;x≥-3,;x<-3."],[x=>-x-2,x=>-(x*x)-4*x+1]],
+"graphproof02F213":[[[-7, 5, -7, 3], [], [], "x^2+3x-3|x+2|+2"],[x=>(x*x)+3*x-3*Math.abs(x+2)+2]],
+"graphproofD69F19":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(4)-(4)/(x)|+(x)/(4)+(4)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(4)-(4)/(x))+(x)/(4)+(4)/(x)),x=>(1)/(2)*(Math.abs((x)/(4)-(4)/(x))+(x)/(4)+(4)/(x))]],
+"graphproof929B17":[[[-3, 4, -5, 3], [1], [[1, -1.25, 0]], "((x^2+0,25)(x-1))/(1-x)"],[x=>(((x*x)+0.25)*(x-1))/(1-x),x=>(((x*x)+0.25)*(x-1))/(1-x)]],
+"graphproofE23414":[[[-3, 7, -4, 7], [3, 4], [[4, 1, 1], [4, -1.0, 0]], "{2x-2;-3x+13;1,5x-7;при;при;при;x<3,;3≤x≤4,;x>4."],[x=>2*x-2,x=>-3*x+13,x=>1.5*x-7]],
+"graphproofE88E19":[[[-3, 10, -3, 7], [3], [[3, 2, 0], [3, 0, 1]], "{-x^2+10x-21;-x+5;при;при;x≥3,;x<3."],[x=>-x+5,x=>-(x*x)+10*x-21]],
+"graphproof6DF71A":[[[-4, 12, -3, 12], [], [], "5|x-3|-x^2+7x-12"],[x=>5*Math.abs(x-3)-(x*x)+7*x-12]],
+"graphproof396E17":[[[-8, 8, -7, 7], [0, 4.0], [[4.0, -1.25, 0]], "-1-(x-4)/(x^2-4x)"],[x=>-1-(x-4)/((x*x)-4*x),x=>-1-(x-4)/((x*x)-4*x),x=>-1-(x-4)/((x*x)-4*x)]],
+"graphproof41D023":[[[-3, 8, -5, 3], [2, 3], [[3, -1.5, 1], [3, -2, 0]], "{x-2,5;-x+1,5;x-5;при;при;при;x<2,;2≤x≤3,;x>3."],[x=>x-2.5,x=>-x+1.5,x=>x-5]],
+"graphproof0DC82F":[[[-3, 9, -6, 5], [2, 3], [[3, -1.5, 1], [3, -3, 0]], "{2,5x-3,5;-3x+7,5;x-6;при;при;при;x<2,;2≤x≤3,;x>3."],[x=>2.5*x-3.5,x=>-3*x+7.5,x=>x-6]],
+"graphproof03E125":[[[-3, 12, -8, 6], [1, 4], [[1, -1, 0], [1, 2.5, 1]], "{4x-5;-2,5x+5;x-9;при;при;при;x<1,;1≤x≤4,;x>4."],[x=>4*x-5,x=>-2.5*x+5,x=>x-9]],
+"graphproof70822B":[[[-8, 8, -7, 7], [0, 3.0], [[3.0, 0.333333, 0]], "(x-3)/(x^2-3x)"],[x=>(x-3)/((x*x)-3*x),x=>(x-3)/((x*x)-3*x),x=>(x-3)/((x*x)-3*x)]],
+"graphproof2C1121":[[[-5, 3, -6, 3], [-2], [[-2, -3.0, 0]], "((0,75x^2+1,5x)⋅|x|)/(x+2)"],[x=>((0.75*(x*x)+1.5*x)*Math.abs(x))/(x+2),x=>((0.75*(x*x)+1.5*x)*Math.abs(x))/(x+2)]],
+"graphproofDE232E":[[[-8, 8, -7, 7], [0, 1.4285714285714286], [[1.4285714285714286, 0.7, 0]], "(7x-10)/(7x^2-10x)"],[x=>(7*x-10)/(7*(x*x)-10*x),x=>(7*x-10)/(7*(x*x)-10*x),x=>(7*x-10)/(7*(x*x)-10*x)]],
+"graphproofC16D27":[[[-6, 3, -5, 5], [-3], [[-3, 1, 0], [-3, -2, 1]], "{-x^2-2x+1;-x-2;при;при;x≥-3,;x<-3."],[x=>-x-2,x=>-(x*x)-2*x+1]],
+"graphproofC1F62D":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(2)-(2)/(x)|+(x)/(2)+(2)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(2)-(2)/(x))+(x)/(2)+(2)/(x)),x=>(1)/(2)*(Math.abs((x)/(2)-(2)/(x))+(x)/(2)+(2)/(x))]],
+"graphproofCC5028":[[[-8, 8, -7, 7], [0, 5.0], [[5.0, 1.8, 0]], "2-(x-5)/(x^2-5x)"],[x=>2-(x-5)/((x*x)-5*x),x=>2-(x-5)/((x*x)-5*x),x=>2-(x-5)/((x*x)-5*x)]],
+"graphproof90DE2C":[[[-8, 8, -7, 7], [0, 1.6], [[1.6, 0.625, 0]], "(5x-8)/(5x^2-8x)"],[x=>(5*x-8)/(5*(x*x)-8*x),x=>(5*x-8)/(5*(x*x)-8*x),x=>(5*x-8)/(5*(x*x)-8*x)]],
+"graphproof693B2F":[[[-10, 3, -8, 3], [-2], [[-2, -5, 0], [-2, -3, 1]], "{-x^2-2x-3;-x-7;при;при;x≥-2,;x<-2."],[x=>-x-7,x=>-(x*x)-2*x-3]],
+"graphproof8A552E":[[[-12, 3, -3, 10], [], [], "3|x+8|-x^2-14x-48"],[x=>3*Math.abs(x+8)-(x*x)-14*x-48]],
+"graphproofB745DE":[[[-7, 3, -3, 6], [], [], "|x^2+5x+4|"],[x=>Math.abs((x*x)+5*x+4)]],
+"graphproofDA94D8":[[[-8, 8, -7, 7], [-1.6666666666666667, 0], [[-1.6666666666666667, -0.6, 0]], "(3x+5)/(3x^2+5x)"],[x=>(3*x+5)/(3*(x*x)+5*x),x=>(3*x+5)/(3*(x*x)+5*x),x=>(3*x+5)/(3*(x*x)+5*x)]],
+"graphproof942ADF":[[[-3, 4, -8, 3], [1], [[1, -5.0, 0]], "((x^2+4)(x-1))/(1-x)"],[x=>(((x*x)+4)*(x-1))/(1-x),x=>(((x*x)+4)*(x-1))/(1-x)]],
+"graphproof67EDD6":[[[-3, 8, -3, 5], [4], [[4, 2, 0], [4, 1, 1]], "{x^2-10x+25;x-2;при;при;x≥4,;x<4."],[x=>x-2,x=>(x*x)-10*x+25]],
+"graphproof34C6D0":[[[-12, 3, -3, 7], [], [], "3|x+7|-x^2-13x-42"],[x=>3*Math.abs(x+7)-(x*x)-13*x-42]],
+"graphproof38C1D6":[[[-4, 7, -3, 7], [4], [[4, 4.0, 0]], "((0,25x^2-x)⋅|x|)/(x-4)"],[x=>((0.25*(x*x)-x)*Math.abs(x))/(x-4),x=>((0.25*(x*x)-x)*Math.abs(x))/(x-4)]],
+"graphproof8E25DC":[[[-8, 8, -7, 7], [-2.5, 0], [[-2.5, -0.4, 0]], "(2x+5)/(2x^2+5x)"],[x=>(2*x+5)/(2*(x*x)+5*x),x=>(2*x+5)/(2*(x*x)+5*x),x=>(2*x+5)/(2*(x*x)+5*x)]],
+"graphproof8D22D9":[[[-5, 4, -3, 6], [], [], "|x^2+x-2|"],[x=>Math.abs((x*x)+x-2)]],
+"graphproofF92250":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(3,5)-(3,5)/(x)|+(x)/(3,5)+(3,5)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(3.5)-(3.5)/(x))+(x)/(3.5)+(3.5)/(x)),x=>(1)/(2)*(Math.abs((x)/(3.5)-(3.5)/(x))+(x)/(3.5)+(3.5)/(x))]],
+"graphproofB50355":[[[-6, 6, -3, 12], [], [], "|x^2-9|"],[x=>Math.abs((x*x)-9)]],
+"graphproof1D555C":[[[-3, 11, -6, 3], [], [], "x^2-11x-2|x-5|+30"],[x=>(x*x)-11*x-2*Math.abs(x-5)+30]],
+"graphproof2E135D":[[[-3, 8, -3, 7], [], [], "|x^2-6x+5|"],[x=>Math.abs((x*x)-6*x+5)]],
+"graphproof92985D":[[[-8, 8, -7, 7], [-0.2857142857142857, 0, 0.2857142857142857], [[-0.2857142857142857, -3.5, 0], [0.2857142857142857, -3.5, 0]], "(3,5|x|-1)/(|x|-3,5x^2)"],[x=>(3.5*Math.abs(x)-1)/(Math.abs(x)-3.5*(x*x)),x=>(3.5*Math.abs(x)-1)/(Math.abs(x)-3.5*(x*x)),x=>(3.5*Math.abs(x)-1)/(Math.abs(x)-3.5*(x*x)),x=>(3.5*Math.abs(x)-1)/(Math.abs(x)-3.5*(x*x))]],
+"graphproof64F750":[[[-6, 3, -3, 4], [-3], [], "{x^2+4x+4приx≥-3,;-(3)/(x)приx<-3."],[x=>-(3)/(x),x=>(x*x)+4*x+4]],
+"graphproofFE4FAA":[[[-5, 4, -3, 12], [-2], [], "{x^2-2x+1приx≥-2,;-(18)/(x)приx<-2."],[x=>-(18)/(x),x=>(x*x)-2*x+1]],
+"graphproof2F87A2":[[[-3, 10, -3, 6], [], [], "2|x-4|-x^2+9x-20"],[x=>2*Math.abs(x-4)-(x*x)+9*x-20]],
+"graphproofE4E1A2":[[[-4, 3, -5, 3], [-1], [[-1, -1.25, 0]], "((x^2+0,25)(x+1))/(-1-x)"],[x=>(((x*x)+0.25)*(x+1))/(-1-x),x=>(((x*x)+0.25)*(x+1))/(-1-x)]],
+"graphproof8228A6":[[[-3, 6, -7, 5], [1, 3], [[1, -1.0, 0], [1, 1.5, 1]], "{2,5x-3,5;-2,5x+4;1,5x-8;при;при;при;x<1,;1≤x≤3,;x>3."],[x=>2.5*x-3.5,x=>-2.5*x+4,x=>1.5*x-8]],
+"graphproof4296C4":[[[-3, 6, -4, 6], [2, 3], [[2, 3, 0], [2, 2.5, 1]], "{3x-3;-3x+8,5;3,5x-11;при;при;при;x<2,;2≤x≤3,;x>3."],[x=>3*x-3,x=>-3*x+8.5,x=>3.5*x-11]],
+"graphproofFD51C3":[[[-9, 7, -7, 12], [], [], "|x|⋅(x+1)-5x"],[x=>Math.abs(x)*(x+1)-5*x]],
+"graphproofB6A5C4":[[[-4, 6, -6, 4], [], [], "x|x|-|x|-2x"],[x=>x*Math.abs(x)-Math.abs(x)-2*x]],
+"graphproofBCD2CD":[[[-9, 3, -3, 7], [-2], [[-2, 4, 0], [-2, 1, 1]], "{x^2+2x+1;x+6;при;при;x≥-2,;x<-2."],[x=>x+6,x=>(x*x)+2*x+1]],
+"graphproof2939C4":[[[-8, 8, -7, 7], [0, 1.25], [[1.25, 0.8, 0]], "(4x-5)/(4x^2-5x)"],[x=>(4*x-5)/(4*(x*x)-5*x),x=>(4*x-5)/(4*(x*x)-5*x),x=>(4*x-5)/(4*(x*x)-5*x)]],
+"graphproof2029CA":[[[-8, 8, -7, 7], [-5.0, 0], [[-5.0, 1.2, 0]], "1-(x+5)/(x^2+5x)"],[x=>1-(x+5)/((x*x)+5*x),x=>1-(x+5)/((x*x)+5*x),x=>1-(x+5)/((x*x)+5*x)]],
+"graphproofDC01C3":[[[-8, 8, -7, 7], [-1.1666666666666667, 0], [[-1.1666666666666667, -0.857143, 0]], "(6x+7)/(6x^2+7x)"],[x=>(6*x+7)/(6*(x*x)+7*x),x=>(6*x+7)/(6*(x*x)+7*x),x=>(6*x+7)/(6*(x*x)+7*x)]],
+"graphproof93A1CB":[[[-6, 5, -3, 7], [1], [[1, 4, 0], [1, 2, 1]], "{x^2-4x+5;x+3;при;при;x≥1,;x<1."],[x=>x+3,x=>(x*x)-4*x+5]],
+"graphproof644EC3":[[[-8, 8, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(1,5)-(1,5)/(x)|+(x)/(1,5)+(1,5)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(1.5)-(1.5)/(x))+(x)/(1.5)+(1.5)/(x)),x=>(1)/(2)*(Math.abs((x)/(1.5)-(1.5)/(x))+(x)/(1.5)+(1.5)/(x))]],
+"graphproofB1979C":[[[-7, 9, -12, 7], [], [], "|x|⋅(x-1)-5x"],[x=>Math.abs(x)*(x-1)-5*x]],
+"graphproof2C6E96":[[[-5, 3, -3, 4], [-2], [], "{x^2+2x+1приx≥-2,;-(2)/(x)приx<-2."],[x=>-(2)/(x),x=>(x*x)+2*x+1]],
+"graphproofDCCD98":[[[-3, 7, -5, 5], [2, 3], [[2, 2.0, 0], [2, 0.0, 1]], "{1,5x-1;-1,5x+3;3x-10,5;при;при;при;x<2,;2≤x≤3,;x>3."],[x=>1.5*x-1,x=>-1.5*x+3,x=>3*x-10.5]],
+"graphproofF8D6E6":[[[-3, 4, -7, 3], [1], [[1, -3.25, 0]], "((x^2+2,25)(x-1))/(1-x)"],[x=>(((x*x)+2.25)*(x-1))/(1-x),x=>(((x*x)+2.25)*(x-1))/(1-x)]],
+"graphproof59A6E0":[[[-6, 3, -10, 3], [-3], [[-3, -6.75, 0]], "((0,75x^2+2,25x)⋅|x|)/(x+3)"],[x=>((0.75*(x*x)+2.25*x)*Math.abs(x))/(x+3),x=>((0.75*(x*x)+2.25*x)*Math.abs(x))/(x+3)]],
+"graphproofC415E2":[[[-6, 3, -12, 3], [-3], [[-3, -9.0, 0]], "((x^2+3x)⋅|x|)/(x+3)"],[x=>(((x*x)+3*x)*Math.abs(x))/(x+3),x=>(((x*x)+3*x)*Math.abs(x))/(x+3)]],
+"graphproof95BEE9":[[[-8, 8, -7, 7], [-0.6666666666666666, 0, 0.6666666666666666], [[-0.6666666666666666, -1.5, 0], [0.6666666666666666, -1.5, 0]], "(1,5|x|-1)/(|x|-1,5x^2)"],[x=>(1.5*Math.abs(x)-1)/(Math.abs(x)-1.5*(x*x)),x=>(1.5*Math.abs(x)-1)/(Math.abs(x)-1.5*(x*x)),x=>(1.5*Math.abs(x)-1)/(Math.abs(x)-1.5*(x*x)),x=>(1.5*Math.abs(x)-1)/(Math.abs(x)-1.5*(x*x))]],
+"graphproof333EE6":[[[-8, 3, -3, 12], [-5], [], "{x^2+4x+4приx≥-5,;-(45)/(x)приx<-5."],[x=>-(45)/(x),x=>(x*x)+4*x+4]],
+"graphproof3B00E8":[[[-9, 9, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(5,5)-(5,5)/(x)|+(x)/(5,5)+(5,5)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(5.5)-(5.5)/(x))+(x)/(5.5)+(5.5)/(x)),x=>(1)/(2)*(Math.abs((x)/(5.5)-(5.5)/(x))+(x)/(5.5)+(5.5)/(x))]],
+"graphproof769468":[[[-8, 8, -9, 7], [0, 1.0], [[1.0, -6.0, 0]], "-5-(x-1)/(x^2-x)"],[x=>-5-(x-1)/((x*x)-x),x=>-5-(x-1)/((x*x)-x),x=>-5-(x-1)/((x*x)-x)]],
+"graphproofB0AF6B":[[[-4, 3, -7, 3], [-1], [[-1, -3.25, 0]], "((x^2+2,25)(x+1))/(-1-x)"],[x=>(((x*x)+2.25)*(x+1))/(-1-x),x=>(((x*x)+2.25)*(x+1))/(-1-x)]],
+"graphproof1A7E63":[[[-5, 3, -3, 4], [], [], "|x^2+3x+2|"],[x=>Math.abs((x*x)+3*x+2)]],
+"graphproofC1266B":[[[-8, 8, -9, 7], [0, 2.0], [[2.0, -5.5, 0]], "-5-(x-2)/(x^2-2x)"],[x=>-5-(x-2)/((x*x)-2*x),x=>-5-(x-2)/((x*x)-2*x),x=>-5-(x-2)/((x*x)-2*x)]],
+"graphproofEFF36A":[[[-4, 3, -3, 7], [-1], [[-1, 4.0, 0], [-1, 2, 1]], "{x^2+1;-(4)/(x);при;при;;x≥-1,;x<-1.;"],[x=>-(4)/(x),x=>(x*x)+1]],
+"graphproof7FE635":[[[-5, 3, -8, 3], [-2], [[-2, -5.0, 0]], "((x^2+1)(x+2))/(-2-x)"],[x=>(((x*x)+1)*(x+2))/(-2-x),x=>(((x*x)+1)*(x+2))/(-2-x)]],
+"graphproofD22637":[[[-5, 4, -4, 3], [-2], [[-2, -1.0, 0]], "((0,25x^2+0,5x)⋅|x|)/(x+2)"],[x=>((0.25*(x*x)+0.5*x)*Math.abs(x))/(x+2),x=>((0.25*(x*x)+0.5*x)*Math.abs(x))/(x+2)]],
+"graphproofD28F33":[[[-4, 5, -3, 6], [], [], "|x^2-x-2|"],[x=>Math.abs((x*x)-x-2)]],
+"graphproofCE2631":[[[-8, 10, -16, 10], [], [], "x|x|-|x|-6x"],[x=>x*Math.abs(x)-Math.abs(x)-6*x]],
+"graphproofEC2E37":[[[-5, 3, -3, 9], [-2], [[-2, 3.0, 0], [-2, 6, 1]], "{x^2+2;-(6)/(x);при;при;;x≥-2,;x<-2.;"],[x=>-(6)/(x),x=>(x*x)+2]],
+"graphproofE34C3B":[[[-8, 8, -12, 7], [-0.1111111111111111, 0], [[-0.1111111111111111, -9.0, 0]], "(9x+1)/(9x^2+x)"],[x=>(9*x+1)/(9*(x*x)+x),x=>(9*x+1)/(9*(x*x)+x),x=>(9*x+1)/(9*(x*x)+x)]],
+"graphproofE13E3C":[[[-8, 8, -7, 7], [-5.0, 0], [[-5.0, 3.2, 0]], "3-(x+5)/(x^2+5x)"],[x=>3-(x+5)/((x*x)+5*x),x=>3-(x+5)/((x*x)+5*x),x=>3-(x+5)/((x*x)+5*x)]],
+"graphproof38ED33":[[[-6, 6, -3, 8], [2], [[2, 5, 0], [2, 3, 1]], "{x^2-6x+11;x+3;при;при;x≥2,;x<2."],[x=>x+3,x=>(x*x)-6*x+11]],
+"graphproof83223D":[[[-7, 3, -3, 7], [-4], [], "{x^2+4x+4приx≥-4,;-(16)/(x)приx<-4."],[x=>-(16)/(x),x=>(x*x)+4*x+4]],
+"graphproof778885":[[[-8, 4, -3, 12], [], [], "|x^2+4x-5|"],[x=>Math.abs((x*x)+4*x-5)]],
+"graphproof7AC286":[[[-3, 8, -3, 7], [4], [[4, 4, 0], [4, 3, 1]], "{x^2-10x+27;x;при;при;x≥4,;x<4."],[x=>x,x=>(x*x)-10*x+27]],
+"graphproof2CBB87":[[[-3, 12, -12, 3], [], [], "x^2-8x-4|x-3|+15"],[x=>(x*x)-8*x-4*Math.abs(x-3)+15]],
+"graphproof24E78D":[[[-8, 8, -7, 7], [0, 0.8571428571428571], [[0.8571428571428571, 1.166667, 0]], "(7x-6)/(7x^2-6x)"],[x=>(7*x-6)/(7*(x*x)-6*x),x=>(7*x-6)/(7*(x*x)-6*x),x=>(7*x-6)/(7*(x*x)-6*x)]],
+"graphproof5A6286":[[[-3, 4, -3, 4], [1], [[1, 0.75, 0]], "((0,75x^2-0,75x)⋅|x|)/(x-1)"],[x=>((0.75*(x*x)-0.75*x)*Math.abs(x))/(x-1),x=>((0.75*(x*x)-0.75*x)*Math.abs(x))/(x-1)]],
+"graphproofE0478E":[[[-9, 9, -7, 7], [0], [[0, 0, 0]], "(1)/(2)(|(x)/(6)-(6)/(x)|+(x)/(6)+(6)/(x))"],[x=>(1)/(2)*(Math.abs((x)/(6)-(6)/(x))+(x)/(6)+(6)/(x)),x=>(1)/(2)*(Math.abs((x)/(6)-(6)/(x))+(x)/(6)+(6)/(x))]],
+"graphproof6B948F":[[[-12, 3, -10, 3], [], [], "x^2+11x-4|x+6|+30"],[x=>(x*x)+11*x-4*Math.abs(x+6)+30]],
+"o2622_21":[[[-6, 3, -12, 3], [-3], [[-3, -9.0, 0]], "((x^2+3x)⋅|x|)/(x+3)"],[x=>(((x*x)+3*x)*Math.abs(x))/(x+3),x=>(((x*x)+3*x)*Math.abs(x))/(x+3)]]
+}
+
+// Coordinates in a fixed viewBox keep strokes independent of screen size.
+function graphSpace(q){
+ const [[[l,r,b,t],cuts,marks,formula],fs]=graphBank[q.id]
+ const X=x=>(x-l)*480/(r-l),Y=y=>(t-y)*480/(t-b)
+ const coords=([u,v])=>[l+u*(r-l)/480,t-v*(t-b)/480]
+ return {l,r,b,t,X,Y,coords,cuts,marks,formula,fs}
+}
+const graphPair=p=>'('+p.map(n=>String(+n.toFixed(3)).replace('.',',')).join('; ')+')'
+function graphGrid(q){
+ const {l,r,b,t,X,Y}=graphSpace(q)
+ let grid='',labels=''
+ for(let i=l;i<=r;i++){
+  grid+='<path d="M'+X(i)+' 0v480"/>'
+  if(i>l&&i<r&&i%(r-l>15?2:1)===0)labels+='<text x="'+(X(i)-(i?0:10))+'" y="'+(Y(0)+20)+'">'+i+'</text>'
+ }
+ for(let i=b;i<=t;i++){
+  grid+='<path d="M0 '+Y(i)+'h480"/>'
+  if(i&&i>b&&i<t&&i%(t-b>18?2:1)===0)labels+='<text text-anchor="end" x="'+(X(0)-7)+'" y="'+(Y(i)+6)+'">'+i+'</text>'
+ }
+ return '<g stroke="#343c55">'+grid+'</g><path fill="none" stroke="#acb5cf" stroke-width="1.7" d="M0 '+Y(0)+'h478l-9 -5m9 5l-9 5M'+X(0)+' 480V2l-5 9m5 -9l5 9"/><g text-anchor="middle" fill="#c5cee4" font-size="17" stroke="#111728" stroke-width="3" paint-order="stroke">'+labels+'<text x="468" y="'+(Y(0)-11)+'">x</text><text x="'+(X(0)+15)+'" y="18">y</text></g>'
+}
+function graphInk(d){
+ let lines='',dots=''
+ for(const [tool,...p] of d){
+  if(tool<2)lines+='<polyline fill="none" points="'+p.join(' ')+'"/>'
+  else dots+='<circle cx="'+p[0][0]+'" cy="'+p[0][1]+'" r="7" fill="'+(tool===2?'#111728':'currentColor')+'"/>'
+ }
+ return '<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8">'+lines+dots+'</g>'
+}
+function graphSVG(q,d,solution){
+ return '<svg class="gpPlane" viewBox="0 0 480 480" aria-label="Координатная плоскость">'+graphGrid(q)+'<g class="gpInk">'+graphInk(d)+'</g><g class="gpLive"></g>'+(solution?'<g class="gpKey">'+graphInk(solution)+'</g>':'')+'</svg>'
+}
+function graphEditor(q,r,i){
+ if(!graphBank[q.id])return ''
+ return '<details class="axBox gpEdit" open><summary>Построить график</summary><div class="gpInner"><div class="gpTools">'+['Карандаш','Отрезок','○ Пустая','● Закрашенная'].map((s,k)=>'<button type="button" class="outline" data-tool="'+k+'" aria-pressed="'+(!k)+'">'+s+'</button>').join('')+'</div>'+
+ graphSVG(q,r.graphs?.[i]||[])+'<div class="gpTools"><output>Веди по сетке</output><button type="button" class="outline gpUndo">Отменить</button><button type="button" class="outline gpClear">Очистить</button></div><p class="axTip">Одна клетка — единица. Рисуй до края сетки. Отметь точки разрыва и концы ветвей. После сдачи можно сравнить графики и запросить проверку ИИ. Ответ на вопрос задачи напиши отдельно.</p></div></details>'
+}
+function attachGraph(q,r,i){
+ if(!graphBank[q.id])return
+ const box=document.querySelector('.gpEdit'),svg=box.querySelector('svg'),live=svg.querySelector('.gpLive'),ink=svg.querySelector('.gpInk'),out=box.querySelector('output')
+ const {coords}=graphSpace(q),tools=box.querySelectorAll('[data-tool]')
+ let d=r.graphs?.[i]||[],tool=0,stroke=null,pointer=null,cleared
+ function commit(){
+  if(d.length)(r.graphs??={})[i]=d
+  else if(r.graphs)delete r.graphs[i]
+  ink.innerHTML=graphInk(d)
+  record(r.answers[i]||'')
+ }
+ tools.forEach((el,k)=>el.onclick=()=>{tool=k;tools.forEach(b=>b.setAttribute('aria-pressed',b===el))})
+ box.querySelector('.gpUndo').onclick=()=>{if(d.length)d.pop();else if(cleared){d=cleared;cleared=null}commit()}
+ box.querySelector('.gpClear').onclick=()=>{if(d.length){cleared=d;d=[];commit()}}
+ function point(e){
+  const b=svg.getBoundingClientRect()
+  const p=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height].map(n=>Math.min(480,Math.max(0,Math.round(n*4800)/10)))
+  out.textContent=graphPair(coords(p).map(v=>+v.toFixed(2)))
+  return p
+ }
+ svg.onpointerdown=e=>{
+  if(pointer!==null||e.button!==0)return
+  svg.setPointerCapture(e.pointerId);pointer=e.pointerId
+  stroke=[tool,point(e)];live.innerHTML=graphInk(stroke)
+ }
+ svg.onpointermove=e=>{
+  if(pointer===null){point(e);return}
+  if(pointer!==e.pointerId)return
+  const p=point(e),last=stroke.at(-1)
+  if(stroke[0]===0){
+   if(Math.hypot(p[0]-last[0],p[1]-last[1])<1.6)return
+   stroke.push(p)
+  }else stroke[stroke[0]===1?2:1]=p
+  live.innerHTML=graphInk(stroke)
+ }
+ svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{
+  if(pointer!==e.pointerId)return
+  if(e.type==='pointerup')svg.onpointermove(e)
+  pointer=null;live.innerHTML=''
+  if(stroke[0]>=2||stroke.length>2&&stroke.slice(2).some(p=>gpDist(stroke[1],p)>2)){d.push(stroke);commit()}
+  stroke=null
+ }
+}
+function graphTarget(q){
+ const {l,r,b,t,cuts,marks,fs,X,Y}=graphSpace(q),edges=[l,...cuts,r],d=[]
+ fs.forEach((f,k)=>{
+  const a=edges[k],z=edges[k+1],n=Math.ceil((X(z)-X(a))*10)
+  let path=[]
+  function flush(){if(path.length>1){
+   const line=[0,path[0]]
+   for(const p of path)if(gpDist(line.at(-1),p)>=1.5)line.push(p)
+   line.push(path.at(-1))
+   d.push(line)
+  }
+  path=[]}
+  for(let j=0;j<=n;j++){
+   const x=a+(z-a)*j/n,y=f(x+(j===0?1e-7:j===n?-1e-7:0))
+   if(y>=b-.01&&y<=t+.01)path.push([+X(x).toFixed(2),+Y(y).toFixed(2)])
+   else flush()
+  }
+  flush()
+ })
+ for(const [x,y,c] of marks)d.push([2+c,[X(x),Y(y)]])
+ return d
+}
+function graphSamples(path){
+ const pts=[path[1]]
+ for(let j=2;j<path.length;j++){
+  const [x,y]=path[j-1],dx=path[j][0]-x,dy=path[j][1]-y,n=Math.ceil(Math.hypot(dx,dy)/2)
+  for(let k=1;k<=n;k++)pts.push([x+dx*k/n,y+dy*k/n])
+ }
+ return pts
+}
+const gpDist=([x,y],[u,v])=>Math.hypot(x-u,y-v)
+function graphNearby(pts){
+ const buckets=new Map(),cell=x=>Math.floor(x/12)
+ for(const p of pts){
+  const k=cell(p[0])*64+cell(p[1])
+  if(!buckets.has(k))buckets.set(k,[])
+  buckets.get(k).push(p)
+ }
+ return p=>{
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const list=buckets.get((cell(p[0])+i)*64+cell(p[1])+j)
+   if(list?.some(t=>gpDist(t,p)<=11))return true
+  }
+  return false
+ }
+}
+function graphCheck(q,d){
+ const {coords,marks}=graphSpace(q),target=graphTarget(q)
+ const lines=s=>s.filter(v=>v[0]<2).map(graphSamples),dots=s=>s.filter(v=>v[0]>=2)
+ const branches=lines(target),drawn=lines(d).flat(),near=graphNearby(drawn),onGraph=graphNearby(branches.flat())
+ const issues=[],rows=[]
+ function compare(name,value,min,issue){
+  rows.push([name,value,min])
+  if(value<min)issues.push(issue)
+ }
+ branches.forEach((points,j)=>{
+  const missed=points.filter(p=>!near(p)),p=missed[Math.floor(missed.length/2)]
+  compare('Ветвь '+(j+1),Math.round(100*(1-missed.length/points.length)),86,p&&'Не хватает части графика около '+graphPair(coords(p))+'.')
+ })
+ const extra=drawn.filter(p=>!onGraph(p))
+ compare('Точность линий',drawn.length?Math.round(100*(1-extra.length/drawn.length)):0,90,extra.length?'Лишняя линия около '+graphPair(coords(extra[Math.floor(extra.length/2)]))+'.':'Нарисуй сам график.')
+ dots(target).forEach(([kind,p],j)=>{
+  const name=(kind===2?'Выколотая':'Закрашенная')+' точка '+graphPair(marks[j].slice(0,2))
+  compare(name,Number(dots(d).some(([k,v])=>k===kind&&gpDist(p,v)<=11)),1,name+' отсутствует или отмечена неверно.')
+ })
+ const wrong=dots(d).find(([k,p])=>{
+  const close=dots(target).filter(([,v])=>gpDist(p,v)<=11)
+  return close.length?!close.some(([kind])=>kind===k):k===2||!onGraph(p)
+ })
+ compare('Нет лишних точек',Number(!wrong),1,wrong&&'Проверь точку '+graphPair(coords(wrong[1]))+'.')
+ return {issues,rows,target}
+}
+function graphReview(q,r,i){
+ const d=r.graphs?.[i]
+ if(!graphBank[q.id]||!d?.length)return ''
+ const {issues,target}=graphCheck(q,d)
+ return '<div class="axBox axReview"><strong class="'+(issues.length?'bad':'good')+'">'+(issues.length?'Проверь построение':'График совпадает с образцом')+'</strong>'+issues.map(t=>'<p>'+esc(t)+'</p>').join('')+'<div class="gpInner"><label class="gpToggle"><input type="checkbox" checked> Показать образец</label>'+graphSVG(q,d,target)+'<small>Фиолетовый — твой график. Зелёный — образец. Сравнение приблизительное, с допуском на рисование от руки.</small></div></div>'
+}
+function graphPrompt(q,d){
+ const {rows,target}=graphCheck(q,d)
+ const samples=target.filter(v=>v[0]<2).map(path=>{
+  const {coords}=graphSpace(q)
+  const drawn=d.filter(v=>v[0]<2).flatMap(graphSamples)
+  return [.25,.5,.75].map(t=>{
+   const p=path[1+Math.floor((path.length-1)*t)]
+   let nearest
+   for(const v of drawn)if(!nearest||gpDist(p,v)<gpDist(p,nearest))nearest=v
+   return [graphPair(coords(p)),nearest?graphPair(coords(nearest)):null]
+  })
+ })
+ return [{role:'system',content:'Проверь график ученика. Для каждой строки измерений [критерий, результат, минимум] верни 1 если результат >= минимум, иначе 0. Пример для 100 и 90 ответ 1, для 0 и 1 ответ 0. Приложены контрольные пары (образец, ближайшая точка ученика) с учётом рисования от руки. Не добавляй для них отдельных оценок. Верни ровно '+rows.length+' чисел одним JSON-массивом в порядке измерений, без пояснений.'},{role:'user',content:JSON.stringify({функция:graphSpace(q).formula,пары:samples,измерения:rows})}]
+}
+function verifiedGraphReport(q,d,text){
+ const {rows,issues}=graphCheck(q,d)
+ let votes
+ try{votes=JSON.parse(text.match(/\[[01,\s]+\]/)?.[0])}catch{}
+ const verified=JSON.stringify(votes)===JSON.stringify(rows.map(([,a,b])=>+(a>=b)))
+ return {verified,text:(verified?'ИИ и проверка по формуле совпали.':'ИИ не подтвердил все пункты. Показана проверка по формуле.')+'\n'+(issues.join('\n')||'График построен верно в пределах допуска.')+'\n'+rows.filter(r=>r[2]>1).map(([s,v])=>s+' — '+v+'%').join('\n')}
+}
+
+
 function axisEditor(q,r,i){
  if(!hasAxis(q))return ''
  const d=r.axes?.[i]||{pts:[],signs:[''],reverse:false}
@@ -660,7 +1002,7 @@ function axisEdit(action,index){
  if(action==='dot'||action==='sign')canvas.querySelectorAll(action==='dot'?'.axDot':'.axSign')[index].focus({preventScroll:true})
  record(r.answers[i]||'')
 }
-function hasDrawing(r,i){const d=r.axes?.[i];return Boolean(d&&(d.pts.length||d.signs.some(Boolean)))}
+function hasDrawing(r,i){const d=r.axes?.[i];return Boolean(r.graphs?.[i]?.length||d&&(d.pts.length||d.signs.some(Boolean)))}
 function axisReview(q,r,i){
  if(!hasAxis(q)||!hasDrawing(r,i))return ''
  const d=r.axes[i],{target,issues}=axisCheck(q,d)
@@ -762,7 +1104,7 @@ function solutions(q){
 // Public, text-only analysis. Grading and exam data stay independent of these services.
 let cloudJob,puterReady
 const freeGemma='openrouter:google/gemma-4-31b-it:free'
-function reviewCacheKey(i){return 'kotlichno-review-12-'+active.date+'-'+active.ids[i]+'-'+i}
+function reviewCacheKey(i){return 'kotlichno-review-13-'+active.date+'-'+active.ids[i]+'-'+i}
 function setAxisMode(el,i){
  const box=el.closest('.coach')
  box.querySelector('.cloudProgress').textContent=''
@@ -777,14 +1119,14 @@ function coachPanel(i){
  const choose=drawing&&(active.answers[i]?.trim()||active.final?.[i]?.trim())?'<select class="axMode" aria-label="Что проверить" onchange="setAxisMode(this,'+i+')"><option value="axis">Проверить рисунок</option><option value="text">Проверить решение</option></select>':''
  return '<details class="coach"><summary>'+(drawing?'Проверить рисунок с ИИ':'Разобрать с ИИ')+'</summary>'+choose+
  '<div class="reading result" dir="auto">'+esc(previous)+'</div>'+
- '<p class="label">Выбери бесплатный сервис. Он получит текст этого задания, твой ответ'+(hasDrawing(active,i)?', схему интервалов':'')+' и ключ, если он есть. Не указывай личные данные. Черновик останется на устройстве.</p>'+
+ '<p class="label">Выбери бесплатный сервис. Он получит текст этого задания, твой ответ'+(hasDrawing(active,i)?', данные рисунка':'')+' и ключ, если он есть. Не указывай личные данные. Черновик останется на устройстве.</p>'+
  '<div class="cloudActions">'+
  '<button type="button" class="primary" data-via="classic" onclick="runCoach(this,'+i+')">Разобрать без входа <span>16+</span></button>'+
  '<button type="button" class="outline" data-via="puter" onclick="runCoach(this,'+i+')">Через Puter <span>13+</span></button></div>'+
  '<p class="label">Без входа работает Pollinations. Puter может попросить войти во всплывающем окне. У обоих сервисов есть лимиты.</p>'+
  '<div class="cloudProgress" role="status" aria-live="polite"></div>'+
  '<button class="link stopReview" type="button" onclick="stopCoach()" hidden>Отменить</button>'+
- '<small>ИИ может ошибаться. Он читает схему интервалов, но не видит черновик, другие изображения и аудио. Баллы за работу не изменятся.</small></details>'
+ '<small>ИИ может ошибаться. Он читает данные рисунка, но не видит черновик, другие изображения и аудио. Баллы за работу не изменятся.</small></details>'
 }
 function stopCoach(){
  if(cloudJob)cloudJob.controller.abort()
@@ -871,7 +1213,7 @@ async function runCoach(button,i){
   const cancelled=new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('cancelled')),{once:true}))
   const text=await Promise.race([cancelled,via==='classic'?classicReview(messages,signal):puterReview(button,messages,signal,status)])
   if(!text||signal.aborted)return
-  const report=diagram?verifiedAxisReport(get(active.ids[i]),active.axes[i],text):{verified:true,text}
+  const report=diagram?graphBank[active.ids[i]]?verifiedGraphReport(get(active.ids[i]),active.graphs[i],text):verifiedAxisReport(get(active.ids[i]),active.axes[i],text):{verified:true,text}
   result.textContent=report.text
   status.textContent=!report.verified?'Результат сверен с ключом':via==='classic'?'Разбор от Pollinations':'Разбор от Gemma · Puter'
   try{sessionStorage.setItem(key,report.text)}catch{}
@@ -950,6 +1292,7 @@ function verifiedAxisReport(q,d,reply){
 
 function coachPrompt(i,diagram=hasDrawing(active,i)){
  const r=active,q=get(r.ids[i])
+ if(diagram&&graphBank[q.id])return graphPrompt(q,r.graphs[i])
  if(diagram&&hasAxis(q))return axisPrompt(q,r.axes[i])
  const task={предмет:subjects[q.s],номер:q.n,условие:coachText(q),ключ:q.a||q.key||undefined,зачтено:q.a?correct(r,i):undefined,ответ:r.answers[i],итог:r.final?.[i]}
  const advice=q.s==='ru'&&q.kind?'Сопоставь работу с исходным текстом. Проверь смысл, структуру, аргументы или микротемы, орфографию и пунктуацию. Приведи короткие цитаты с исправлениями.':q.s==='m'?'Проверь знаки, вычисления и ход решения. Объясни шаги с формулами.':'Поясни правило и покажи, где оно применяется.'
@@ -964,7 +1307,7 @@ function review(){
  let tips=q.kind?writingCheck(q,raw):q.s==='m'&&!q.a?mathCheck(q,raw,v):[]
  let part=sections(r).find(p=>p.start===i)
  let header=part&&part.label&&sections(r).length>1?'<h2 class="reviewPart">'+part.label+' · '+part.desc+'</h2>':''
- return header+'<section class="box"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?shownAnswer(q,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
+ return header+'<section class="box"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+graphReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?shownAnswer(q,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
  (q.a?'<div class="answerRow"><span>Ключ</span><b>'+[...new Set([q.a,...q.alt||[],...(q.s==='m'&&q.n===19?['31']:[])])].map(x=>shownAnswer(q,x)).join(' / ')+'</b></div>'+(!ok&&given&&q.s==='m'&&q.id!=='math7A2A9D'?'<div class="note">'+esc(q.n===19?'':diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+esc(t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+(given?coachPanel(i):'')+
  '</section>'
  }).join('')+'</div></div>'
@@ -978,7 +1321,7 @@ function restoreOge(rows){
   if(kept.length===r.ids.length)return [r]
   const pos=kept.findIndex(i=>i>=(r.pos||0))
   const next={...r,ids:kept.map(i=>r.ids[i]),pos:pos<0?kept.length-1:pos}
-  for(const key of ['answers','final','marks','feedback','axes'])if(r[key]){
+  for(const key of ['answers','final','marks','feedback','axes','graphs'])if(r[key]){
    next[key]=Object.fromEntries(kept.flatMap((i,j)=>Object.hasOwn(r[key],i)?[[j,r[key][i]]]:[]))
   }
   if(next.kind==='mock'||next.title==='Пробник'){

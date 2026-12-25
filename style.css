@@ -159,3 +159,18 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .axMode{width:100%;margin:14px 0 0}
 .axReview details p{font-size:15px;line-height:1.6}
 .axScale .axValue{font-variant-numeric:tabular-nums}
+
+.gpInner{width:min(100%,520px);margin:auto;padding:8px 10px 14px;box-sizing:border-box}
+.gpPlane{width:100%;height:auto;display:block;background:#111728;border-radius:9px;color:#cf97ff;overflow:hidden;user-select:none}
+.gpEdit .gpPlane{touch-action:none;cursor:crosshair}
+.gpTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0}
+.gpTools button.outline{font-size:13px;padding:8px 10px;min-height:39px;flex:1 0 auto}
+.gpTools output{font-size:13px;font-variant-numeric:tabular-nums;min-width:108px;flex:auto}
+.gpTools [aria-pressed=true]{color:#17172a;background:#d2a6ff;border-color:#d2a6ff}
+.gpKey,.gpToggle{color:#65eac1}
+.gpKey polyline{stroke-dasharray:7 6;stroke-width:3}
+.gpToggle{display:flex;align-items:center;margin-bottom:10px;gap:7px;cursor:pointer}
+.gpToggle input{width:18px;height:18px;accent-color:#65eac1}
+.gpToggle:has(input:not(:checked))+.gpPlane .gpKey{display:none}
+@media(max-width:550px){.gpTools button.outline[data-tool]{flex-basis:44%}.gpTools button.outline{padding:7px 5px}.gpInner{padding:5px}}
+
