@@ -117,3 +117,45 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .coach small{display:block;color:var(--muted);line-height:1.55}
 @media(max-width:550px){.cloudActions button{width:100%;padding:12px}.coach .result:not(:empty){padding:12px}}
 
+
+.axBox{min-width:0;margin:18px 0;background:#191d2d;border:1px solid #434a60;border-radius:14px;overflow:hidden}
+.axBox>summary{padding:14px 16px;font-weight:750;color:#d5a7ff}
+.axBody,.axReview{padding:0 16px 14px}
+.axReview{padding-top:16px}
+.axDir,.axFoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted)}
+.axDir select{font-size:14px;padding:9px 32px 9px 12px;max-width:100%}
+.axInputs{display:flex;gap:8px;margin:12px 0}
+.axInputs .outline,.axInputs input{padding:9px 12px;min-height:42px}
+.axInputs input{flex:1;min-width:0;font-size:16px;width:100%}
+.axInputs button{color:#e0bdff;white-space:nowrap}
+.axWarning{color:#ffbaba;font-size:14px}
+.axScroll{overflow-x:auto;position:relative;scrollbar-width:thin;scrollbar-color:#666e87 transparent}
+.axScale{display:flex;align-items:stretch;position:relative;height:130px;padding:0 10px;background:#121625;border-radius:12px;font-variant-numeric:tabular-nums;isolation:isolate}
+.axScale:after{content:'';position:absolute;right:6px;top:60px;border:6px solid transparent;border-left:10px solid #c6cee4;border-right:none}
+.axPart{position:relative;flex:1;display:flex;justify-content:center;align-items:flex-start}
+.axPart:before{content:'';position:absolute;left:0;right:0;top:65px;border-top:2px solid #c6cee4}
+.axPart.axLit:before{border-color:#c990ff;top:53px;height:10px;background:repeating-linear-gradient(125deg,transparent 0 4px,#cc9dff99 4px 6px);border-bottom:3px solid #c990ff;border-top:0}
+.axTick{position:relative;width:0}
+.axScale .axSign,.axScale .axDot,.axScale .axValue{display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1;padding:0;min-width:0;margin:0;color:#f1efff}
+.axScale .axSign{margin-top:6px;width:40px;height:40px;border-radius:11px;background:#272b40;color:#d8afff;font-size:23px}
+.axDot,.axValue{position:absolute;left:0;transform:translateX(-50%);z-index:1}
+.axScale .axDot{top:45px;height:42px;width:42px;background:transparent}
+.axDot:before{content:'';width:13px;height:13px;background:#121625;border:2px solid #deaaff;border-radius:100%}
+.axFilled:before{background:#d59cff}
+.axScale .axValue{top:86px;font-size:15px;white-space:nowrap;gap:4px;height:39px;padding:0 4px}
+.axValue small{color:#c09ae9;font-size:16px}
+.axStart,.axEnd{position:absolute;top:82px;font-size:13px;color:var(--muted)}
+.axStart{left:6px}.axEnd{right:6px}
+.axTip,.axFoot{line-height:1.5;font-size:13px;color:var(--muted);margin:10px 0 0}
+.axFoot span:before{content:'';display:inline-block;width:15px;height:3px;vertical-align:middle;margin-right:7px;background:#c990ff}
+.axReview ul{padding-left:18px;line-height:1.6}
+.axReview .axScroll{margin:12px 0}
+.axReview .axSign{background:transparent}
+.axReview p{margin:10px 0}
+.axScale button:hover,.axScale button:focus-visible{outline:2px solid #c990ff;outline-offset:-2px;border-radius:10px}
+@media(max-width:520px){.axBody,.axReview{padding-left:10px;padding-right:10px}.axInputs{gap:5px}.axInputs input,.axInputs .outline{padding:8px;font-size:14px}.axInputs input{font-size:16px}.axDir select{width:100%}.axInputs button:first-child{min-width:36px}}
+
+
+.axMode{width:100%;margin:14px 0 0}
+.axReview details p{font-size:15px;line-height:1.6}
+.axScale .axValue{font-variant-numeric:tabular-nums}
