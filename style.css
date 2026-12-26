@@ -322,3 +322,8 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .taskFiles>small{display:block;color:var(--muted);margin-top:7px;font-size:13px}
 
 .essayPicker{margin:14px 0 20px}.essayPicker .nums{margin:0 0 8px}.essayPicker .nums button{min-width:64px;min-height:42px}
+
+.criterion{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.criterion strong,.essayBadge{color:var(--blue);white-space:nowrap}
+.criterion small{display:block;margin-top:4px}
+.coach .result h3{margin:18px 0 10px}
