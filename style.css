@@ -327,3 +327,12 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .criterion strong,.essayBadge{color:var(--blue);white-space:nowrap}
 .criterion small{display:block;margin-top:4px}
 .coach .result h3{margin:18px 0 10px}
+
+.ruHeading{display:flex;justify-content:space-between;gap:10px;align-items:end}
+.ruHeading>div:last-child{text-align:right;color:var(--blue)}
+.ruHeading h2{margin:2px 0 14px;font-size:clamp(24px,5vw,34px)}
+.ruRows .row{display:flex;justify-content:space-between;flex-wrap:nowrap;border-top:1px solid var(--line);padding:9px 0}
+.ruRows b{white-space:nowrap}
+.ruActions{flex-wrap:wrap;margin:12px 0}
+.ruScale{font-size:14px;margin:12px 0}
+.ruScale summary{color:var(--blue);cursor:pointer}
