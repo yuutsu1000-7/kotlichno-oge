@@ -320,3 +320,5 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .taskFiles a:hover,.taskFiles a:focus-visible{background:#49355f;color:white}
 .taskFiles a small{color:#c1afda;font-weight:500;font-size:12px}
 .taskFiles>small{display:block;color:var(--muted);margin-top:7px;font-size:13px}
+
+.essayPicker{margin:14px 0 20px}.essayPicker .nums{margin:0 0 8px}.essayPicker .nums button{min-width:64px;min-height:42px}

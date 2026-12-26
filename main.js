@@ -92,12 +92,47 @@ function orderRun(r){
  save()
 }
 const filled=(r,i)=>hasDrawing(r,i)||Boolean(r.answers[i]?.trim()||r.final?.[i]?.trim())
+function essayOptions(r,i){
+ if(r.s!=='ru'||(r.kind!=='mock'&&r.title!=='Пробник'))return []
+ const q=get(r.ids[i])
+ if(q?.kind!=='essay'||!q.group)return []
+ return db.filter(t=>t.s==='ru'&&t.kind==='essay'&&t.group===q.group).sort(byExamNumber)
+}
+function chooseEssay(i,j){
+ const r=active
+ if(!r||r.end)return
+ const next=essayOptions(r,i)[j],prev=r.ids[i]
+ if(!next)return
+ if(prev!==next.id){
+  const drafts=r.essayDrafts??={}
+  drafts[prev]=r.answers[i]||''
+  r.answers[i]=drafts[next.id]||''
+  delete drafts[next.id]
+  r.ids[i]=next.id
+  for(const key of ['marks','feedback'])if(r[key])delete r[key][i]
+ }
+ jump(i)
+ document.querySelector('.essayPicker')?.scrollIntoView({block:'nearest'})
+}
+function essayButtons(r,i,options,sidebar){
+ return options.map((q,j)=>{
+  const selected=r.ids[i]===q.id
+  const cls=(selected&&(!sidebar||r.pos===i)?'on ':'')+(sidebar&&selected&&filled(r,i)?'done ':'')+(sidebar&&selected&&hasNote(r,i)?'noted':'')
+  return '<button '+(sidebar&&selected?'data-pos="'+i+'" ':'')+'class="'+cls+'" aria-pressed="'+selected+'" onclick="chooseEssay('+i+','+j+')">'+q.n+'</button>'
+ }).join('')
+}
+function essayPicker(r,i){
+ const options=essayOptions(r,i)
+ return options.length>1?'<div class="essayPicker"><div class="nums" role="group" aria-label="Тема сочинения">'+essayButtons(r,i,options,false)+'</div><small>На проверку пойдёт только тема '+get(r.ids[i]).n+'. При переключении текст каждой темы сохраняется отдельно.</small></div>':''
+}
+
 function numberPanel(r){
  const multiple=new Set(r.ids.map(id=>get(id).n)).size!==r.ids.length
  return sections(r).map(p=>{
  const current=p.start<=r.pos&&p.end>r.pos
  return '<section class="sectionNav '+(current?'selectedPart':'')+'">'+(p.label?'<div class="row"><button class="sectionJump" onclick="jump('+p.start+')">'+p.label+'</button><small id="part'+p.start+'"></small></div>'+(p.desc?'<small>'+p.desc+'</small>':''):'')+'<div class="nums">'+r.ids.slice(p.start,p.end).map((id,j)=>{
- let k=j+p.start,q=get(id)
+ let k=j+p.start,q=get(id),options=essayOptions(r,k)
+ if(options.length>1)return essayButtons(r,k,options,true)
  return '<button data-pos="'+k+'" class="'+(r.pos===k?'on':'')+(filled(r,k)?' done':'')+(hasNote(r,k)?' noted':'')+'" title="№ '+q.n+' · '+esc(theme(q))+'" onclick="jump('+k+')"'+(k===r.pos?' aria-current="step"':'')+'>'+(multiple?k+1:q.n)+'</button>'
  }).join('')+'</div></section>'
  }).join('')
@@ -115,20 +150,21 @@ function run(){
  let r=active,i=r.pos,q=get(r.ids[i])
  menu(r.kind==='drill'?3:0)
  const parts=sections(r),part=parts.find(p=>p.start<=i&&i<p.end),next=parts.find(p=>p.start===i+1)
- const heading=q.story?'№ '+q.n+' · '+q.story:theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q)
+ const heading=q.kind==='essay'?theme(q):q.story?'№ '+q.n+' · '+q.story:theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q)
  const exit=r.kind==='drill'?'drills()':'home()'
  const forward=next?'К '+(next.label.startsWith('Раздел')?'разделу ':'части ')+next.label.split(' ')[1]:'Дальше'
  app.innerHTML='<div class="row title"><h2>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</h2>'+btn('Сохранить и выйти',exit,'link')+'</div><div class="cols session"><div class="box taskPane">'+
  (parts.length>1?'<div class="partTitle">'+part.label+' · '+part.desc+'</div>':'')+
- '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
+ essayPicker(r,i)+'<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
  '<div class="row flow">'+(i?btn('Назад','jump('+(i-1)+')','outline'):'<span></span>')+(i<r.ids.length-1?btn(forward,'jump('+(i+1)+')','primary'):btn('Завершить работу','confirmEnd()','primary'))+'</div></div>'+
  '<aside class="box navigator"><div class="row"><h3>Задание '+(i+1)+' из '+r.ids.length+'</h3><b id="time"></b></div>'+numberPanel(r)+'<p class="label" id="saved"></p>'+btn('Проверить работу','confirmEnd()','outline')+'</aside></div>'
  attachPad(r,i);attachGraph(q,r,i);attachGeo(q,r,i);attachWriting(r,i);attachWriting(r,i,true);record(r.answers[i]||'');tick()
 }
 function confirmEnd(){
  let r=active,missing=r.ids.filter((_,i)=>!filled(r,i)).length
+ const essay=r.ids.findIndex((_,i)=>essayOptions(r,i).length>1)
  let summary=sections(r).map(p=>'<div class="row space"><b>'+(p.label||'Выполнено')+'</b><span>'+r.ids.slice(p.start,p.end).filter((_,j)=>filled(r,p.start+j)).length+' из '+(p.end-p.start)+'</span></div>').join('')
- show('<h2>Сдать всю работу?</h2>'+summary+'<p>'+(missing?'Без ответа осталось '+plural(missing)+'. ':'')+'Черновики сохранятся для просмотра. На проверку идут только ответы.</p><div class="row">'+btn('Вернуться','dlg.close()','outline')+btn('Сдать работу','finish()','primary')+'</div>')
+ show('<h2>Сдать всю работу?</h2>'+summary+(essay<0?'':'<p>Выбрана тема '+get(r.ids[essay]).n+(filled(r,essay)?'.':' без ответа.')+' Тексты других тем не проверяются.</p>')+'<p>'+(missing?'Без ответа осталось '+plural(missing)+'. ':'')+'Черновики сохранятся для просмотра. На проверку идут только ответы.</p><div class="row">'+btn('Вернуться','dlg.close()','outline')+btn('Сдать работу','finish()','primary')+'</div>')
 }
 const noteKey=(r,i)=>'chernovik-pad-v1:'+r.date+':'+r.ids[i]
 const padMemory=new Map()
