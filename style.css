@@ -336,3 +336,12 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .ruActions{flex-wrap:wrap;margin:12px 0}
 .ruScale{font-size:14px;margin:12px 0}
 .ruScale summary{color:var(--blue);cursor:pointer}
+
+.mathNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:center;margin:16px 0;text-align:center}
+.mathNumbers button{justify-content:center;font-size:14px;padding:9px 2px}
+.mathGrade,.mathAI{margin:14px 0;overflow-wrap:anywhere}
+.mathGrade summary{cursor:pointer;color:var(--blue);padding:8px 0}
+.mathGrade> b{color:var(--blue)}
+.mathAI .cloudActions{flex-wrap:wrap}
+.mathAI small{display:block;margin-top:9px}
+@media(max-width:480px){.mathNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
