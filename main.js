@@ -32,13 +32,13 @@ const hints={
 'Свойства фигур':'Проверь каждое утверждение отдельно. Для опровержения хватит одного контрпримера.',
 'Текстовые задачи':'Составь таблицу величин с единицами измерения. Проверь полученное значение по исходному условию.',
 'Планиметрия':'Перенеси данные на чертёж. Проверь равные углы и пропорции соответствующих сторон подобных треугольников.'}
-let db=[],mode=0,count=10,timed=false,topic='Вероятность',active,tab=0,filter='',limit=12
+let db=[],mode=0,count=5,timed=false,topic='Вероятность',active,tab=0,filter='',limit=12
 let historyList=JSON.parse(localStorage.getItem('chernovik-oge-v1')||localStorage.getItem('chernovik-v1')||'[]').filter(r=>!r.e)
 function save(){try{localStorage.setItem('chernovik-oge-v1',JSON.stringify(historyList))}catch{if(!document.querySelector('#warning'))app.insertAdjacentHTML('beforebegin','<div id=warning class=note>В браузере нет места для сохранения. Скопируй ответ до закрытия страницы.</div>')}}
 const plural=n=>n+' '+(n%10===1&&n!==11?'задание':[2,3,4].includes(n%10)&&![12,13,14].includes(n)?'задания':'заданий')
 const options=(a,v,fn)=>'<select onchange="'+fn+'">'+a.map(s=>'<option '+(s===v?'selected':'')+'>'+s+'</option>').join('')+'</select>'
 function show(html){dlg.innerHTML=html;dlg.showModal()}
-function menu(n){stopCoach();stopAudio();tab=n;nav.innerHTML=[0,3,1,2].map(i=>btn(icon(['sliders','book','chart','target'][i])+['Конструктор','Банк заданий','Прогресс','Однотипные задачи'][i],['home()','bank()','progress()','drills()'][i],n===i?'active':'')).join('');window.scrollTo(0,0)}
+function menu(n){stopCoach();stopAudio();tab=n;nav.innerHTML=[0,3,1,2].map(i=>btn(icon(['sliders','book','chart','target'][i])+'<span class="wideNav">'+['Конструктор','Банк заданий','Прогресс','Однотипные задачи'][i]+'</span><span class="miniNav">'+['Собрать','Банк','Прогресс','Серии'][i]+'</span>' ,['home()','bank()','progress()','drills()'][i],n===i?'active':'')).join('');nav.querySelector('.active')?.setAttribute('aria-current','page');window.scrollTo(0,0)}
 function render(){
  let themes=allThemes()
  if(!themes.includes(topic))topic=themes[0]
@@ -46,10 +46,23 @@ function render(){
  let n=mode===1?new Set(pool().filter(q=>!q.extra).map(number)).size:Math.min(count,available)
  let mins=mode===1?(times[sub]||135):n*(mode===2&&topic==='Сжатое изложение'?60:mode===2&&topic.includes('Сочинение')?70:5)
 
- app.innerHTML='<div class="title row"><h1>Собрать вариант ОГЭ</h1>'+btn(icon('layers')+'Источники заданий','info()')+'</div><div class="cols"><section class="box">'+selector()+'<div class="block"><h3>Формат</h3><div class="choices">'+modes.map((s,i)=>btn(icon(['pen','file','target'][i])+s+'<small>'+['Разные номера','Весь экзамен','Выбор темы'][i]+'</small><i class="radio"></i>','mode='+i+';timed=mode===1;render()',mode===i?'on':'')).join('')+'</div></div>'+
- (mode===2?'<div class="block row"><h3>Тема</h3>'+options(themes,topic,'topic=this.value;count=1;render()')+'</div>':'')+
- '<div class="block"><h3>Количество заданий</h3>'+(mode===1?plan(n):'<div class="tags">'+[...new Set([1,5,10,15,20,25].map(x=>Math.min(x,available)))].map(v=>btn(v,'count='+v+';render()',n===v?'on':'')).join('')+'</div>')+(mode===0?'<p class="muted rule">В порядке экзамена · без заданий последнего пробника</p>':'')+'</div><div class="row timer"><div class="meta">'+icon('clock')+'<b>Таймер</b>'+(timed?'<small>'+mins+' мин</small>':'')+'</div><button role="switch" aria-label="Таймер" aria-checked="'+timed+'" class="switch '+(timed?'on':'')+'" onclick="timed=!timed;render()"></button></div></section><aside class="box summary"><div class="drawing"><img src="cat-study.svg" alt=""></div><div class="inner"><h2>Твой вариант</h2>'+
- [['Экзамен','ОГЭ'],['Предмет',subjects[sub]],['Задания',n],['Время',timed?mins+' мин':'Без ограничений']].map(([l,v])=>'<div class="row"><span>'+l+'</span><b>'+v+'</b></div>').join('')+btn(icon('shuffle')+(mode===1?'Начать пробник':'Начать тренировку'),'start('+n+','+(timed?mins:0)+')','primary')+'</div></aside></div><div class="row sub"><h2>Последние варианты</h2>'+btn('Вся история','progress()','link')+'</div>'+historyRows(historyList.slice(0,3))
+ const last=historyList.slice(0,3)
+ const formats=modes.map((name,i)=>'<button aria-pressed="'+(mode===i)+'" onclick="mode='+i+';timed=mode===1;render()">'+name+'</button>').join('')
+ const sizes=[...new Set([1,5,10,15,20,25].map(x=>Math.min(x,available)))]
+ const amount=mode===1?plan(n):'<div class="amount"><h3>Количество заданий</h3><div class="sizes" role="group" aria-label="Количество заданий">'+sizes.map(v=>'<button aria-pressed="'+(n===v)+'" onclick="count='+v+';render()">'+v+'</button>').join('')+'</div>'
+ const focus=document.activeElement
+ const action=focus?.getAttribute('onclick'),label=focus?.getAttribute('aria-label')
+ const field=focus?.closest('.setup')&&focus.matches(':focus-visible')
+ app.innerHTML='<div class="desk"><section class="setup"><h1>Подготовка к ОГЭ</h1>'+
+ '<div class="formats" role="group" aria-label="Формат">'+formats+'</div>'+selector()+
+ (mode===2?'<div class="block row"><h3>Тема</h3>'+options(themes,topic,'topic=this.value;count=1;render()').replace('<select','<select aria-label="Тема"')+'</div>':'')+
+ amount+(mode===0?'<p class="muted">Задания идут в порядке экзамена, без повторов из последнего пробника.</p>':'')+
+ '<div class="row timer"><div class="meta">'+icon('clock')+'<b>Таймер</b><small>'+(timed?mins+' мин':'Без ограничения времени')+'</small></div><button role="switch" aria-label="Таймер" aria-checked="'+timed+'" class="switch '+(timed?'on':'')+'" onclick="timed=!timed;render()"></button></div>'+
+ btn((mode===1?'Начать пробник':'Начать тренировку')+'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>','start('+n+','+(timed?mins:0)+')','primary begin')+
+ '</section><aside class="journal"><img src="cat-study.svg" alt=""><div class="row"><h2>Мои варианты</h2>'+(last.length?btn('Вся история','progress()','link'):'')+'</div>'+
+ (last.length?historyRows(last):'<p>Здесь сохранятся начатые работы. Продолжить можно в этом браузере.</p>')+
+ btn(icon('layers')+'Источники заданий','info()','sources')+'</aside></div>'
+ if(field)[...app.querySelectorAll('.setup button,.setup select')].find(el=>action?el.getAttribute('onclick')===action:el.getAttribute('aria-label')===label)?.focus({preventScroll:true})
 }
 function historyRows(rows){return '<div class="list">'+(rows.map(r=>'<div class="box row"><div><b>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</b><div class="muted">'+new Date(r.date).toLocaleString('ru-RU')+' · '+plural(r.ids.length)+'</div></div>'+btn(r.end?ruHistory(r):'Продолжить','openRun('+r.date+')','outline')+'</div>').join('')||'<div class="box empty">Здесь появятся твои варианты и результаты.</div>')+'</div>'}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -153,7 +166,7 @@ function run(){
  const heading=q.kind==='essay'?theme(q):q.story?'№ '+q.n+' · '+q.story:theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q)
  const exit=r.kind==='drill'?'drills()':'home()'
  const forward=next?'К '+(next.label.startsWith('Раздел')?'разделу ':'части ')+next.label.split(' ')[1]:'Дальше'
- app.innerHTML='<div class="row title"><h2>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</h2>'+btn('Сохранить и выйти',exit,'link')+'</div><div class="cols session"><div class="box taskPane">'+
+ app.innerHTML='<div class="row title workTitle"><h2>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</h2>'+btn('Сохранить и выйти',exit,'link')+'</div><div class="cols session"><div class="box taskPane">'+
  (parts.length>1?'<div class="partTitle">'+part.label+' · '+part.desc+'</div>':'')+
  essayPicker(r,i)+'<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
  '<div class="row flow">'+(i?btn('Назад','jump('+(i-1)+')','outline'):'<span></span>')+(i<r.ids.length-1?btn(forward,'jump('+(i+1)+')','primary'):btn('Завершить работу','confirmEnd()','primary'))+'</div></div>'+
@@ -474,7 +487,7 @@ function drills(){
  let refinements=subtypes(),list=drillPool(),size=Math.min(drillSize,list.length),seen=recentlyUsed(priorRuns())
  let freshCount=list.filter(q=>!seen.has(identity(q))).length
  let title=flavor||theme(list[0])
- app.innerHTML='<div class="title row"><h1>Однотипные задачи</h1>'+btn(icon('layers')+'Источники заданий','info()')+'</div><div class="cols"><section class="box">'+selector()+'<div class="block"><h3>Номер задания</h3><div class="nums drill">'+ns.map(k=>btn(k,"drillNumber='"+k+"';flavor='';drills()",k===drillNumber?'on':'')).join('')+'</div><p class="muted">У каждого задания в серии будет номер '+drillNumber+'.</p>'+refinements+'</div><div class="block"><h3>Размер серии</h3><div class="tags">'+[...new Set([1,2,3,5,10,15,20].map(v=>Math.min(v,list.length)))].map(v=>btn(v,'drillSize='+v+';drills()',v===size?'on':'')).join('')+'</div></div></section><aside class="box summary"><div class="drawing"><img src="cat-study.svg" alt=""></div><div class="inner"><h2>'+(title.startsWith('Задание')?title:'№ '+drillNumber+' · '+title)+'</h2><div class="row"><span>В базе</span><b>'+plural(list.length)+'</b></div><div class="row"><span>Ещё не встречались</span><b>'+freshCount+'</b></div><div class="row"><span>В серии</span><b>'+size+'</b></div>'+(freshCount<size?'<p class="muted space">В серии будут знакомые задания.</p>':'')+btn(icon('target')+'Начать серию','startDrill('+size+')','primary')+'</div></aside></div>'
+ app.innerHTML='<div class="title row"><h1>Однотипные задачи</h1>'+btn(icon('layers')+'Источники заданий','info()')+'</div><div class="cols"><section class="box">'+selector()+'<div class="block"><h3>Номер задания</h3><div class="nums drill">'+ns.map(k=>btn(k,"drillNumber='"+k+"';flavor='';drills()",k===drillNumber?'on':'')).join('')+'</div><p class="muted">В серии только задания № '+drillNumber+'.</p>'+refinements+'</div><div class="block"><h3>Размер серии</h3><div class="tags">'+[...new Set([1,2,3,5,10,15,20].map(v=>Math.min(v,list.length)))].map(v=>btn(v,'drillSize='+v+';drills()',v===size?'on':'')).join('')+'</div></div></section><aside class="box summary"><div class="drawing"><img src="cat-study.svg" alt=""></div><div class="inner"><h2>'+(title.startsWith('Задание')?title:'№ '+drillNumber+' · '+title)+'</h2><div class="row"><span>В базе</span><b>'+plural(list.length)+'</b></div><div class="row"><span>Ещё не встречались</span><b>'+freshCount+'</b></div><div class="row"><span>В серии</span><b>'+size+'</b></div>'+(freshCount<size?'<p class="muted space">В серии будут знакомые задания.</p>':'')+btn(icon('target')+'Начать серию','startDrill('+size+')','primary')+'</div></aside></div>'
 }
 function startDrill(n){create(fresh(drillPool(),priorRuns()).slice(0,n),'Серия № '+drillNumber,0,'drill')}
 function block(q){
