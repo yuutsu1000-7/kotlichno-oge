@@ -345,3 +345,10 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .mathAI .cloudActions{flex-wrap:wrap}
 .mathAI small{display:block;margin-top:9px}
 @media(max-width:480px){.mathNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.infUpload{margin:18px 0}.infUpload label{position:relative;display:inline-flex;cursor:pointer;align-items:center;border:1px solid var(--blue);color:var(--blue);border-radius:10px;padding:10px 15px;font-weight:700;overflow:hidden}
+.infUpload label:focus-within{outline:2px solid var(--blue)}.infUpload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.infUpload small,.infAttached{display:block;margin:10px 0;overflow-wrap:anywhere}
+.infAttached pre,.infCode{font:14px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.infAttached pre{max-height:300px;overflow:auto}.infUpload .row,.mathGrade .row{flex-wrap:wrap}
+.problem.typeset details>summary,.infAttached summary{cursor:pointer;color:var(--blue);padding:8px 0}
