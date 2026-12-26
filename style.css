@@ -313,3 +313,10 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .programPicker pre{max-width:100%;margin:0;overflow:auto;padding:14px 10px;line-height:1.6;white-space:pre;tab-size:4;font-size:clamp(13px,4.8cqi,16px)}
 .programPicker code{font:inherit;font-family:Consolas,"Liberation Mono",monospace;white-space:pre}
 .tok-keyword{color:#d7a2ff}.tok-literal{color:#98e4c8}.tok-number{color:#ffd18c}.tok-builtin{color:#8ccaff}
+
+.taskFiles{margin:15px 0 19px;font-size:15px;line-height:1.4}
+.taskFiles>div{display:flex;gap:8px;flex-wrap:wrap}
+.taskFiles a{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:11px;padding:11px 13px;background:#302740;border:1px solid #795697;color:#e1baff;text-decoration:none;font-weight:700;max-width:100%}
+.taskFiles a:hover,.taskFiles a:focus-visible{background:#49355f;color:white}
+.taskFiles a small{color:#c1afda;font-weight:500;font-size:12px}
+.taskFiles>small{display:block;color:var(--muted);margin-top:7px;font-size:13px}

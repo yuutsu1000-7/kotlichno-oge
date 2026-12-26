@@ -308,6 +308,26 @@ function richDisplay(q){
  // Preserve existing MathML, attributes, entities and embedded images.
  return q.rich.replace(/<math\b[^>]*>[\s\S]*?<\/math>|<[^>]+>|[^<]+/g,t=>t.startsWith('<')?t:t.replace(/(?:\d*√)?\d+\/\d+/g,v=>fractionLine(v)))
 }
+const informaticsFiles={"demo12-2025.zip": 47087336, "demo12-2026.zip": 76113700, "demo13-2025.zip": 3094891, "demo13-2026.zip": 1154115, "prose.zip": 38653985, "task14-2025.ods": 24784, "task14-2025.xls": 140288, "task14-2025.xlsx": 43521, "task14-2026.ods": 24145}
+function taskDownloads(q){
+ if(q.s!=='inf'||q.n<11||q.n>16)return ''
+ const year='20'+q.doc.slice(-2)
+ const folder='downloads/inf/'
+ const link=(name,label)=>{
+  const bytes=informaticsFiles[name]
+  if(!bytes)return ''
+  const size=bytes>=1e6?(bytes/1e6).toFixed(1).replace('.',',')+' МБ':Math.ceil(bytes/1000)+' КБ'
+  return '<a href="'+folder+name+'" download="'+name+'"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Скачать '+label+'</span><small>'+size+'</small></a>'
+ }
+ let links=''
+ if(q.n===11||q.n===12&&year==='2024')links=link('prose.zip','«Проза» · ZIP')
+ else if(q.n===12||q.n===13)links=link('demo'+q.n+'-'+year+'.zip','DEMO-'+q.n+' · ZIP')
+ else if(q.n===14)links=['xlsx','ods','xls'].map(ext=>link('task14-'+year+'.'+ext,ext.toUpperCase())).join('')
+ if(!links)return ''
+ const hint=q.n===14?(year==='2026'?'Электронная таблица ФИПИ':'Выбери один формат таблицы'):'Распакуй архив, сохранив структуру папок.'
+ return '<div class="taskFiles"><div>'+links+'</div><small>'+hint+'</small></div>'
+}
+
 function bankStatement(q){
  if(q.s==='inf'&&[2,4,6].includes(q.n)&&q.print)return '<div class="problem typeset">'+readBlocks(q.print.body,q)+'</div>'
  if(q.s==='m'&&q.rich?.includes('<mfrac')){
@@ -315,7 +335,7 @@ function bankStatement(q){
   return '<div class="space ratioSnippet">'+plain+'</div>'
  }
  const t=(q.t||q.rich?.replace(/<[^>]*>/g,' ')||q.print?.body.filter(t=>typeof t==='string').join(' ')||subjects[q.s]+' · № '+q.n).replaceAll('$IMAGE','').slice(0,170)
- return '<p class="space">'+mathDisplay(q,t)+'</p>'
+ return '<p class="space">'+mathDisplay(q,t)+'</p>'+taskDownloads(q)
 }
 function refreshMathPreview(r){
  for(const final of [false,true]){
@@ -871,7 +891,7 @@ function readBlocks(rows,q){
 function readProblem(q){
  const {body,context}=q.print
  const media=q.s.endsWith('ya')&&q.n<=11?'<audio controls preload="none" src="'+figureURL(q.doc+'.mp3')+'"></audio>':''
- const extra=q.s==='inf'&&q.n>10?'<p class="label">Файлы для задания есть в ZIP по ссылке выше.</p>':''
+ const extra=taskDownloads(q)
  const common=context?.length?'<details class="common" '+(q.s==='m'&&q.n===1?'open':'')+'><summary>'+(q.s==='m'?'Общее условие для № 1–5':'Материалы к заданию')+'</summary>'+readBlocks(context,q?.n<=5?null:q)+'</details>':''
  const original=q.doc?page(q,q.page):(q.n<=5?picture(q.e):'')+picture(q.id)
  return '<div class="problem typeset">'+media+extra+'<div class="statement">'+readBlocks(body,q)+'</div>'+common+'<details class="facsimile"><summary>Оригинал ФИПИ</summary>'+original+'</details></div>'
