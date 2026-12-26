@@ -202,9 +202,9 @@ main.wrap{flex:1 0 auto;margin:0 auto;padding-bottom:50px}
 .mathRatio>span:last-child{padding:.09em .23em 0}
 .mathRatio .mathRatio{font-size:.9em;margin:.09em .08em}
 .ratioWord{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ratioSnippet,#mathPreview{overflow:auto;max-width:100%}
+.ratioSnippet,:is(#mathPreview,#finalPreview){overflow:auto;max-width:100%}
 .ratioSnippet math{font-size:1.16em;math-style:normal}
-#mathPreview{margin:10px 0;padding:10px 14px;border:1px solid #424a66;background:#161b2b;border-radius:12px;white-space:pre-wrap;line-height:1.6;max-height:260px}
+:is(#mathPreview,#finalPreview){margin:10px 0;padding:10px 14px;border:1px solid #424a66;background:#161b2b;border-radius:12px;white-space:pre-wrap;line-height:1.6;max-height:260px}
 
 .problem img,.reader img,img.paper,.snippet img{cursor:zoom-in}
 html:has(dialog.imView[open]){overflow:hidden;overscroll-behavior:none}
@@ -254,7 +254,7 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 
 .mathRoot:before{width:.94em}
 .mathRoot>span{white-space:nowrap}
-.reading .mathRoot,#mathPreview .mathRoot,.mathRatio .mathRoot{max-width:none}
+.reading .mathRoot,:is(#mathPreview,#finalPreview) .mathRoot,.mathRatio .mathRoot{max-width:none}
 .writeRoot input{font-family:Manrope,Arial,sans-serif}
 
 .short button.addPower{display:inline-flex;align-items:center;gap:6px;color:#d9b6ff;border-color:#875ab1}
@@ -288,3 +288,8 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
  .mathTools .formulaButtons button.outline>span{display:none}
  .mathTools .formulaButtons button.outline{font-size:13px;padding-inline:3px}
 }
+
+.finalEntry{margin-top:20px}
+#finalWriting.mathWriting{min-height:62px;max-height:40vh;resize:vertical}
+.finalEntry .field{min-width:0}
+.answerRow>b:has(.mathRatio,.mathRoot,.mathPower){overflow-x:auto}

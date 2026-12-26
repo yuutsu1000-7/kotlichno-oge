@@ -84,7 +84,7 @@ function orderRun(r){
  const order=r.ids.map((_,k)=>k).sort((a,b)=>byExamNumber(get(r.ids[a]),get(r.ids[b])))
  if(order.every((k,i)=>k===i))return
  r.pos=order.indexOf(r.pos)
- for(const key of ['answers','final','marks','feedback','axes','graphs','geo','formulas'])if(r[key]){
+ for(const key of ['answers','final','marks','feedback','axes','graphs','geo','formulas','finalFormulas'])if(r[key]){
   const old=r[key]
   r[key]=Object.fromEntries(order.flatMap((k,i)=>Object.hasOwn(old,k)?[[i,old[k]]]:[]))
  }
@@ -120,10 +120,10 @@ function run(){
  const forward=next?'К '+(next.label.startsWith('Раздел')?'разделу ':'части ')+next.label.split(' ')[1]:'Дальше'
  app.innerHTML='<div class="row title"><h2>'+'ОГЭ'+' · '+subjects[r.s||'m']+' · '+r.title+'</h2>'+btn('Сохранить и выйти',exit,'link')+'</div><div class="cols session"><div class="box taskPane">'+
  (parts.length>1?'<div class="partTitle">'+part.label+' · '+part.desc+'</div>':'')+
- '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+(q.s==='m'?'<div id="mathPreview" aria-label="Предпросмотр записи дробей" hidden></div>':'')+
+ '<div class="row"><h3>'+heading+'</h3>'+source(q)+'</div>'+problem(q)+axisEditor(q,r,i)+graphEditor(q,r,i)+geoEditor(q,r,i)+notebook(r,i)+editor(q,r,i)+
  '<div class="row flow">'+(i?btn('Назад','jump('+(i-1)+')','outline'):'<span></span>')+(i<r.ids.length-1?btn(forward,'jump('+(i+1)+')','primary'):btn('Завершить работу','confirmEnd()','primary'))+'</div></div>'+
  '<aside class="box navigator"><div class="row"><h3>Задание '+(i+1)+' из '+r.ids.length+'</h3><b id="time"></b></div>'+numberPanel(r)+'<p class="label" id="saved"></p>'+btn('Проверить работу','confirmEnd()','outline')+'</aside></div>'
- attachPad(r,i);attachGraph(q,r,i);attachGeo(q,r,i);attachWriting(r,i);record(r.answers[i]||'');tick()
+ attachPad(r,i);attachGraph(q,r,i);attachGeo(q,r,i);attachWriting(r,i);attachWriting(r,i,true);record(r.answers[i]||'');tick()
 }
 function confirmEnd(){
  let r=active,missing=r.ids.filter((_,i)=>!filled(r,i)).length
@@ -317,16 +317,17 @@ function bankStatement(q){
  return '<p class="space">'+mathDisplay(q,t)+'</p>'
 }
 function refreshMathPreview(r){
- const panel=document.querySelector('#mathPreview')
- if(!panel)return
- const q=get(r.ids[r.pos])
- const fields=r.formulas?.[r.pos]
- const parts=[fields?null:r.answers[r.pos],r.final?.[r.pos]].filter(Boolean).map(t=>mathDisplay(q,t)).filter(html=>/class="math(Ratio|Root|Power)"/.test(html))
- if(fields?.some(p=>Array.isArray(p)&&p.some(v=>v.includes('^')||v.includes('√(')||v.includes('/')||v.length>19)))parts.unshift(showSolution(q,r,r.pos,r.answers[r.pos]))
- panel.hidden=!parts.length
- panel.innerHTML=parts.join('<br>')
+ for(const final of [false,true]){
+  const panel=document.querySelector(final?'#finalPreview':'#mathPreview')
+  if(!panel)continue
+  const i=r.pos,q=get(r.ids[i]),fields=(final?r.finalFormulas:r.formulas)?.[i]
+  const raw=(final?r.final:r.answers)?.[i]||''
+  const nested=fields?.some(p=>Array.isArray(p)&&p.some(v=>v.includes('^')||v.includes('√(')||v.includes('/')||v.length>19))
+  const html=nested?showSolution(q,r,i,raw,final):fields?'':mathDisplay(q,raw)
+  panel.hidden=!/class="math(Ratio|Root|Power)"/.test(html)
+  panel.innerHTML=panel.hidden?'':html
+ }
 }
-
 
 function shownAnswer(q,v){
  if(!['m','fi'].includes(q.s)||decimal(v)===null)return mathDisplay(q,v)
@@ -3085,13 +3086,13 @@ function fractionField(top='',bottom=''){
 function solutionMarkup(parts){
  return parts.map(v=>typeof v==='string'?esc(v):'\u200b'+(v.power!==undefined?powerField(v.power):v.length===1?radicalField(v[0]):fractionField(...v))+'\u200b').join('')
 }
-function showSolution(q,r,i,raw){
- const parts=r.formulas?.[i]
+function showSolution(q,r,i,raw,final=false){
+ const parts=(final?r.finalFormulas:r.formulas)?.[i]
  if(!parts)return shownAnswer(q,raw)
  return parts.map(v=>typeof v==='string'?mathDisplay(q,v):v.power!==undefined?powerHTML(mathDisplay(q,v.power||'□')):v.length===1?radicalHTML(mathDisplay(q,v[0]||'□')):'<span class="mathRatio" role="math"><span>'+mathDisplay(q,v[0]||'□')+'</span><span class="ratioWord"> делить на </span><span>'+mathDisplay(q,v[1]||'□')+'</span></span>').join('')
 }
-function writeMath(parts){
- return '<div id="writing" role="textbox" aria-label="Ход решения" aria-multiline="true" contenteditable="true" spellcheck="false" class="mathWriting">'+solutionMarkup(parts)+'</div>'
+function writeMath(parts,final=false){
+ return '<div data-math-input id="'+(final?'finalWriting':'writing')+'" role="textbox" aria-label="'+(final?'Итоговый ответ':'Ход решения')+'" aria-multiline="true" contenteditable="true" spellcheck="false" class="mathWriting">'+solutionMarkup(parts)+'</div>'
 }
 function fitFraction(input){
  const power=input.closest('.writePower')
@@ -3108,8 +3109,9 @@ function fitFraction(input){
  const size=Math.max(...Array.from(pair,t=>t.value?Math.min(40,t.value.length+2):13))
  input.parentNode.style.setProperty('--frac-size',size+'ch')
 }
-function attachWriting(r,i){
- const root=document.querySelector('.mathWriting')
+function attachWriting(r,i,final=false){
+ const key=final?'finalFormulas':'formulas'
+ const root=document.querySelector(final?'#finalWriting.mathWriting':'#writing.mathWriting')
  if(!root)return
  let current=null,bookmark=null
  root.querySelectorAll('input').forEach(fitFraction)
@@ -3154,10 +3156,11 @@ function attachWriting(r,i){
    n.childNodes.forEach(walk)
   }
   walk(root)
-  if(parts.some(p=>typeof p!=='string'))(r.formulas??={})[i]=parts
-  else if(r.formulas)delete r.formulas[i]
+  if(parts.some(p=>typeof p!=='string'))(r[key]??={})[i]=parts
+  else if(r[key])delete r[key][i]
   const plain=plainFormula(parts)
-  record(plain)
+  if(final)saveFinal(plain)
+  else record(plain)
  }
  function moveOut(pair,after=true){
   const range=document.createRange()
@@ -3181,7 +3184,7 @@ function attachWriting(r,i){
   remember();store()
  }
  root.addSign=value=>{
-  const nested=document.querySelector('.nestedPower input')
+  const nested=root.closest('.mathEntry').querySelector('.nestedPower input')
   if(!nested)return insertText(value)
   nested.setRangeText(value,nested.selectionStart,nested.selectionEnd,'end')
   nested.focus();nested.dispatchEvent(new Event('input',{bubbles:true}))
@@ -3284,30 +3287,52 @@ function attachWriting(r,i){
   }
  }
 }
-function insertFraction(radical=false){
- let t=document.querySelector('#writing')
- if(!t)return
- if(t.tagName==='TEXTAREA'){
-  const start=t.selectionStart,end=t.selectionEnd
-  t.outerHTML=writeMath([t.value])
-  t=document.querySelector('#writing')
-  attachWriting(active,active.pos)
+function mathTools(){
+ const button=(kind,icon,label)=>'<button type="button" class="outline add'+kind+'" onclick="insertFormula(this,\''+kind+'\')"><span aria-hidden="true">'+icon+'</span>'+label+'</button>'
+ return '<div class="short mathTools" onmousedown="event.preventDefault()"><div class="formulaButtons">'+
+  button('Fraction','<i>a</i><i>b</i>','Дробь')+button('Root','√','Корень')+button('Power','x<sup>n</sup>','Степень')+
+  '</div><div class="symbolButtons">'+[...'π±≤≥≠∞∪∈⇒∠'].map(x=>btn(x,"insertSign(this,'"+x+"')",'outline')).join('')+'</div></div>'
+}
+function insertFormula(button,kind){
+ const field=button.closest('.mathEntry')
+ let t=field.querySelector('[data-math-input]')
+ if(!t.isContentEditable){
+  const start=t.selectionStart,end=t.selectionEnd,final=t.id==='finalWriting'
+  t.outerHTML=writeMath([t.value],final)
+  t=field.querySelector('[data-math-input]')
+  attachWriting(active,active.pos,final)
   t.focus()
   const range=document.createRange(),node=t.firstChild||t
   range.setStart(node,Math.min(start,node.length||0));range.setEnd(node,Math.min(end,node.length||0))
   const s=getSelection();s.removeAllRanges();s.addRange(range)
  }
- if(radical==='power')t.addPower()
- else t.addFraction(radical)
+ if(kind==='Power')t.addPower()
+ else t.addFraction(kind==='Root')
 }
-
-
+function insertSign(button,x){
+ const t=button.closest('.mathEntry').querySelector('[data-math-input]')
+ if(t.addSign)return t.addSign(x)
+ t.setRangeText(x,t.selectionStart,t.selectionEnd,'end')
+ t.focus();t.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function saveFinal(value){
+ (active.final??={})[active.pos]=value
+ record(active.answers[active.pos]||'')
+}
 function editor(q,r,i){
  if(q.a)return '<input class="field" placeholder="Краткий ответ" value="'+esc(r.answers[i])+'" oninput="record(this.value)">'
- let math=q.s==='m'
- return '<h3>'+(q.kind?theme(q):'Развёрнутый ответ')+'</h3>'+(math?'<div class="short mathTools" onmousedown="event.preventDefault()"><div class="formulaButtons"><button type="button" class="outline addFraction" onclick="insertFraction()"><span aria-hidden="true"><i>a</i><i>b</i></span>Дробь</button><button type="button" class="outline addRoot" onclick="insertFraction(true)"><span aria-hidden="true">√</span>Корень</button><button type="button" class="outline addPower" onclick="insertFraction(\'power\')"><span aria-hidden="true">x<sup>n</sup></span>Степень</button></div><div class="symbolButtons">'+[...'π±≤≥≠∞∪∈⇒∠'].map(x=>btn(x,"insertSign('"+x+"')",'outline')).join('')+'</div></div>':'')+(math&&r.formulas?.[i]?writeMath(r.formulas[i]):'<textarea id="writing" spellcheck="true" rows="9" placeholder="'+(math?'Запиши ход решения по шагам':'Напиши текст здесь')+'" oninput="record(this.value)">'+esc(r.answers[i])+'</textarea>')+'<div id="count" class="label"></div>'+(math&&q.key!=='Доказательство'?'<label>Итоговый ответ<input class="field" placeholder="Без единиц, несколько значений через ;" value="'+esc(r.final?.[i])+'" oninput="(active.final??={})[active.pos]=this.value;record(active.answers[active.pos])"></label>':'')
+ const math=q.s==='m'
+ const heading='<h3>'+(q.kind?theme(q):'Развёрнутый ответ')+'</h3>'
+ const writing=math&&r.formulas?.[i]?writeMath(r.formulas[i]):'<textarea data-math-input id="writing" spellcheck="true" rows="9" placeholder="'+(math?'Запиши ход решения по шагам':'Напиши текст здесь')+'" oninput="record(this.value)">'+esc(r.answers[i])+'</textarea>'
+ const body=writing+'<div id="count" class="label"></div>'
+ if(!math)return heading+body
+ const solution=heading+'<div class="mathEntry">'+mathTools()+body+'<div id="mathPreview" aria-label="Предпросмотр решения" hidden></div></div>'
+ if(q.key==='Доказательство')return solution
+ const final=r.finalFormulas?.[i]?writeMath(r.finalFormulas[i],true):'<input class="field" id="finalWriting" data-math-input aria-label="Итоговый ответ" placeholder="Без единиц, несколько значений через ;" value="'+esc(r.final?.[i])+'" oninput="saveFinal(this.value)">'
+ return solution+'<div class="mathEntry finalEntry"><h3>Итоговый ответ</h3>'+mathTools()+final+'<div id="finalPreview" aria-label="Предпросмотр итогового ответа" hidden></div></div>'
 }
-function insertSign(x){let t=document.querySelector('#writing');if(t.addSign)return t.addSign(x);t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.focus();record(t.value)}
+
+
 const words=t=>t.toLowerCase().match(/\p{L}+(?:-\p{L}+)*/gu)||[]
 function counter(s){let c=document.querySelector('#count');if(c){let q=get(active.ids[active.pos]);c.textContent='Слов · '+words(s).length+(q.kind?' из '+70+' минимум':'')}}
 
@@ -3598,7 +3623,7 @@ function review(){
  let tips=q.kind?writingCheck(q,raw):q.s==='m'&&!q.a?mathCheck(q,raw,v):[]
  let part=sections(r).find(p=>p.start===i)
  let header=part&&part.label&&sections(r).length>1?'<h2 class="reviewPart">'+part.label+' · '+part.desc+'</h2>':''
- return header+'<section class="box" data-picture-task="'+esc(q.id)+'"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+graphReview(q,r,i)+geoReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?showSolution(q,r,i,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+shownAnswer(q,v)+'</b></div>':'')+
+ return header+'<section class="box" data-picture-task="'+esc(q.id)+'"><div class="row"><h3>'+(r.kind==='drill'?(i+1)+'. '+theme(q):theme(q)==='Задание '+q.n?theme(q):'№ '+q.n+' · '+theme(q))+'</h3><b class="'+(ok?'good':ok==null?'':'bad')+'">'+(!given?'Пропущено':ok==null?'Нужна оценка':ok?'Зачтено':'Не зачтено')+'</b></div><details><summary>Условие № '+q.n+'</summary>'+problem(q)+source(q)+'</details>'+reviewNote(r,i)+axisReview(q,r,i)+graphReview(q,r,i)+geoReview(q,r,i)+'<div class="answerRow"><span>Твой ответ</span><div class="reading">'+(raw?showSolution(q,r,i,raw):hasDrawing(r,i)?'на рисунке':'нет ответа')+'</div></div>'+(v?'<div class="answerRow"><span>Итог</span><b>'+showSolution(q,r,i,v,true)+'</b></div>':'')+
  (q.a?'<div class="answerRow"><span>Ключ</span><b>'+[...new Set([q.a,...q.alt||[],...(q.s==='m'&&q.n===19?['31']:[])])].map(x=>shownAnswer(q,x)).join(' / ')+'</b></div>'+(!ok&&given&&q.s==='m'&&q.id!=='math7A2A9D'?'<div class="note">'+esc(q.n===19?'':diagnosis(q,raw))+' '+esc(q.hint||hints[theme(q)]||'')+'</div>':''):given?'<div class="note"><b>Предварительная проверка</b>'+tips.map(t=>'<p class="space">'+mathDisplay(q,t)+'</p>').join('')+'<small>Ориентировочная проверка. Полноту обоснования и смысл нужно оценить отдельно.</small></div><div class="row">'+btn('Зачесть вручную','mark('+i+',true)','outline')+btn('Есть ошибка','mark('+i+',false)','outline')+'</div>':'')+solutions(q)+(given?coachPanel(i):'')+
  '</section>'
  }).join('')+'</div></div>'
@@ -3612,7 +3637,7 @@ function restoreOge(rows){
   if(kept.length===r.ids.length)return [r]
   const pos=kept.findIndex(i=>i>=(r.pos||0))
   const next={...r,ids:kept.map(i=>r.ids[i]),pos:pos<0?kept.length-1:pos}
-  for(const key of ['answers','final','marks','feedback','axes','graphs','geo','formulas'])if(r[key]){
+  for(const key of ['answers','final','marks','feedback','axes','graphs','geo','formulas','finalFormulas'])if(r[key]){
    next[key]=Object.fromEntries(kept.flatMap((i,j)=>Object.hasOwn(r[key],i)?[[j,r[key][i]]]:[]))
   }
   if(next.kind==='mock'||next.title==='Пробник'){
