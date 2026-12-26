@@ -272,3 +272,19 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 
 .mathWriting .writePower:not(:focus-within) input:not(:placeholder-shown){width:calc(var(--power-size,2ch) + 3px);font-size:14px;text-align:left;padding:1px;line-height:1.2;color:#eee1ff;background:transparent;border-color:transparent}
 .mathWriting .writePower:not(:focus-within) input:not(:placeholder-shown):hover{border-color:#875ab1}
+
+.short.mathTools{display:grid;grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.mathTools .formulaButtons,.mathTools .symbolButtons{display:flex;gap:inherit;align-items:stretch}
+.mathTools .symbolButtons button.outline{flex:0 1 36px;min-width:0;padding:5px 0;min-height:36px}
+@container (max-width:460px){
+ .mathTools .symbolButtons{gap:clamp(2px,1cqi,5px)}
+ .mathTools .symbolButtons button.outline{border-radius:9px;font-size:15px}
+}
+@container (max-width:350px){
+ .mathTools .formulaButtons{gap:5px}
+ .mathTools .formulaButtons button.outline{font-size:14px;padding:6px 5px;gap:4px;justify-content:center;flex:auto}
+}
+@container (max-width:275px){
+ .mathTools .formulaButtons button.outline>span{display:none}
+ .mathTools .formulaButtons button.outline{font-size:13px;padding-inline:3px}
+}
