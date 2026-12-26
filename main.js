@@ -309,7 +309,7 @@ function richDisplay(q){
  return q.rich.replace(/<math\b[^>]*>[\s\S]*?<\/math>|<[^>]+>|[^<]+/g,t=>t.startsWith('<')?t:t.replace(/(?:\d*√)?\d+\/\d+/g,v=>fractionLine(v)))
 }
 function bankStatement(q){
- if(q.s==='inf'&&q.n===2&&q.print)return '<div class="problem typeset">'+readBlocks(q.print.body,q)+'</div>'
+ if(q.s==='inf'&&[2,4,6].includes(q.n)&&q.print)return '<div class="problem typeset">'+readBlocks(q.print.body,q)+'</div>'
  if(q.s==='m'&&q.rich?.includes('<mfrac')){
   const plain=richDisplay(q).replace(/<img\b[^>]*>/g,'').replace(/<\/?p>/g,' ')
   return '<div class="space ratioSnippet">'+plain+'</div>'
@@ -821,7 +821,36 @@ function installPictures(){
 if(typeof MutationObserver!=='undefined'&&app?.addEventListener)installPictures()
 
 
+function roadTable(rows){
+ return '<div class="tabScroll roads"><table aria-label="Расстояния между населёнными пунктами, км">'+rows.map((line,i)=>
+  '<tr>'+line.split('|').map((v,j)=>{
+   const key=i===0||j===0,tag=key?'th':'td'
+   return '<'+tag+(key?' scope="'+(i?'row':'col')+'"':'')+(i===j?' class="roadSame"':'')+'>'+esc(v)+'</'+tag+'>'
+  }).join('')+'</tr>').join('')+'</table></div>'
+}
+function programMarkup(code){
+ const tokens=/(#include|<iostream>|"[^"\n]*"|'[^'\n]*'|\d+|[a-zA-Zа-яА-ЯёЁ_]+)/g
+ const keywords=/^(?:#include|using|namespace|int|if|or|else|return|program|var|integer|begin|then|end|dim|as|алг|нач|цел|ввод|если|или|то|вывод|иначе|все|кон)$/i
+ return code.split(tokens).map((t,i)=>{
+  if(i%2===0)return esc(t)
+  const style=keywords.test(t)?'keyword':/^["'<]/.test(t)?'literal':/^\d/.test(t)?'number':/^(?:print|input|readln|writeln|cin|cout|main)$/i.test(t)?'builtin':''
+  return style?'<span class="tok-'+style+'">'+esc(t)+'</span>':esc(t)
+ }).join('')
+}
+function programPicker(programs){
+ return '<div class="programPicker"><select aria-label="Язык программирования" onchange="selectListing(this)">'+
+  programs.map(([language])=>'<option>'+esc(language)+'</option>').join('')+'</select>'+
+  programs.map(([language,code],i)=>'<pre tabindex="0" aria-label="'+esc(language)+'"'+(i?' hidden':'')+'><code>'+programMarkup(code)+'</code></pre>').join('')+'</div>'
+}
+function selectListing(select){
+ select.parentNode.querySelectorAll('pre').forEach((el,i)=>el.hidden=i!==select.selectedIndex)
+}
+
+
 function readBlocks(rows,q){
+ if(q?.s==='inf'&&q.n===6&&rows===q.print.body){
+  return '<p>'+esc(rows[0])+'</p>'+programPicker(rows.slice(1,-1))+'<p>'+esc(rows.at(-1))+'</p>'
+ }
  const codes=q?.s==='inf'&&q.n===2
  const blocks=rows.map(t=>{
   if(typeof t==='string'){
@@ -831,6 +860,7 @@ function readBlocks(rows,q){
    return '<p>'+mathDisplay(q,t)+'</p>'
   }
   if(typeof t[1]==='number')return diagram(t)
+  if(q?.s==='inf'&&q.n===4)return roadTable(t)
   return '<div class="tabScroll" tabindex="0"><table>'+t.map((line,i)=>{
    let cell=i?'td':'th'
    return '<tr>'+line.split('|').map(v=>'<'+cell+'>'+mathDisplay(q,v)+'</'+cell+'>').join('')+'</tr>'

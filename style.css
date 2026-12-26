@@ -303,3 +303,13 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 .typeset .codeTask25 .codeMessage{letter-spacing:.06em;font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,5.4cqi,23px);font-weight:700}
 .typeset .codeTask26 .tabScroll td,.typeset .codeTask26 .codeMessage{font-family:Arial,sans-serif;font-size:clamp(15px,5.2cqi,21px);word-spacing:-.12em}
 .typeset .codeTask26 .codeMessage{word-spacing:.03em}
+
+.typeset .tabScroll.roads{max-width:475px;margin:18px auto}
+.typeset .roads table{table-layout:fixed;width:100%;font-variant-numeric:tabular-nums}
+.typeset .roads table :is(td,th){min-width:0;padding:7px 0;text-align:center;vertical-align:middle;font-size:16px}
+.typeset .roads table .roadSame{background:#485066}
+.programPicker{container-type:inline-size;max-width:100%;margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#121726;color:#e3e8ff}
+.programPicker select{display:block;max-width:100%;width:100%;border:0;border-radius:0;padding:10px 34px 10px 12px;background-color:#282e43;color:#e6ceff;font-size:16px;cursor:pointer}
+.programPicker pre{max-width:100%;margin:0;overflow:auto;padding:14px 10px;line-height:1.6;white-space:pre;tab-size:4;font-size:clamp(13px,4.8cqi,16px)}
+.programPicker code{font:inherit;font-family:Consolas,"Liberation Mono",monospace;white-space:pre}
+.tok-keyword{color:#d7a2ff}.tok-literal{color:#98e4c8}.tok-number{color:#ffd18c}.tok-builtin{color:#8ccaff}
