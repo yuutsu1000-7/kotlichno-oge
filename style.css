@@ -293,3 +293,13 @@ dialog.imView[open]{position:fixed;inset:0;box-sizing:border-box;width:100%;heig
 #finalWriting.mathWriting{min-height:62px;max-height:40vh;resize:vertical}
 .finalEntry .field{min-width:0}
 .answerRow>b:has(.mathRatio,.mathRoot,.mathPower){overflow-x:auto}
+
+.codeTask{container-type:inline-size}
+.typeset .codeTask .tabScroll table{width:100%;table-layout:fixed}
+.typeset .codeTask .tabScroll :is(td,th){min-width:0;padding:9px 1px;text-align:center;vertical-align:middle;white-space:nowrap;font-size:17px}
+.typeset .codeTask .tabScroll td,.codeTask .codeMessage{font:600 clamp(15px,4.5cqi,20px)/1.5 Consolas,monospace}
+.typeset .codeTask .codeMessage{text-align:center;white-space:nowrap;overflow-x:auto;margin:15px 0}
+.typeset .codeTask25 .tabScroll td{font:600 clamp(12px,4.55cqi,22px)/1.5 Consolas,monospace}
+.typeset .codeTask25 .codeMessage{letter-spacing:.06em;font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,5.4cqi,23px);font-weight:700}
+.typeset .codeTask26 .tabScroll td,.typeset .codeTask26 .codeMessage{font-family:Arial,sans-serif;font-size:clamp(15px,5.2cqi,21px);word-spacing:-.12em}
+.typeset .codeTask26 .codeMessage{word-spacing:.03em}

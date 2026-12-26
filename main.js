@@ -309,6 +309,7 @@ function richDisplay(q){
  return q.rich.replace(/<math\b[^>]*>[\s\S]*?<\/math>|<[^>]+>|[^<]+/g,t=>t.startsWith('<')?t:t.replace(/(?:\d*√)?\d+\/\d+/g,v=>fractionLine(v)))
 }
 function bankStatement(q){
+ if(q.s==='inf'&&q.n===2&&q.print)return '<div class="problem typeset">'+readBlocks(q.print.body,q)+'</div>'
  if(q.s==='m'&&q.rich?.includes('<mfrac')){
   const plain=richDisplay(q).replace(/<img\b[^>]*>/g,'').replace(/<\/?p>/g,' ')
   return '<div class="space ratioSnippet">'+plain+'</div>'
@@ -821,8 +822,10 @@ if(typeof MutationObserver!=='undefined'&&app?.addEventListener)installPictures(
 
 
 function readBlocks(rows,q){
- return rows.map(t=>{
+ const codes=q?.s==='inf'&&q.n===2
+ const blocks=rows.map(t=>{
   if(typeof t==='string'){
+   if(codes&&/^[01.o• –]+$/.test(t))return '<p class="codeMessage">'+esc(t)+'</p>'
    let item=t.match(/^(\d{1,2}|[А-ЯA-Z])\)\s+(.+)$/u)
    if(item)return '<div class="choice"><span>'+item[1]+')</span><div>'+mathDisplay(q,item[2])+'</div></div>'
    return '<p>'+mathDisplay(q,t)+'</p>'
@@ -833,6 +836,7 @@ function readBlocks(rows,q){
    return '<tr>'+line.split('|').map(v=>'<'+cell+'>'+mathDisplay(q,v)+'</'+cell+'>').join('')+'</tr>'
   }).join('')+'</table></div>'
  }).join('')
+ return codes?'<div class="codeTask codeTask'+q.doc.slice(-2)+'">'+blocks+'</div>':blocks
 }
 function readProblem(q){
  const {body,context}=q.print
